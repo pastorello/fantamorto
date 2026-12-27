@@ -1,0 +1,45 @@
+.intro {
+  display: grid;
+  gap: var(--passo-2);
+  padding-top: var(--passo-8);
+}
+
+.steps {
+  counter-reset: passo;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--passo-3);
+  padding: var(--passo-3) 0;
+  border-top: var(--linea-filo) solid var(--filo);
+  counter-increment: passo;
+}
+
+.steps li::before {
+  content: counter(passo);
+  flex: none;
+  width: 24px;
+  font-family: var(--font-titoli);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.how {
+  display: grid;
+  gap: var(--passo-2);
+}
+
+.empty {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: var(--passo-2);
+  padding: var(--passo-8) var(--passo-6);
+  text-align: center;
+}
+
+.empty p {
+  max-width: 32ch;
+}

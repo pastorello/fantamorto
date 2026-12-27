@@ -1,0 +1,51 @@
+# Fantamorto
+
+Web app per giocare al fantamorto in leghe private tra amici. Next.js, React e Supabase.
+
+Stato: tappa 1 di 6, la base. Si entra, si sceglie un nome e si esce. Leghe e squadre arrivano con le prossime tappe.
+
+## Avviarla sul proprio computer
+
+Servono Node.js 22 o successivo e Docker acceso.
+
+```bash
+npm ci
+npx supabase start
+cp .env.example .env.local   # poi compila i due valori mostrati da: npx supabase status
+npm run dev
+```
+
+L'app risponde su http://localhost:3000. Le email non partono davvero: i codici di accesso si leggono su http://localhost:54324.
+
+## Comandi
+
+| Comando | Cosa fa |
+| --- | --- |
+| `npm run lint` e `npm run typecheck` | Controllano il codice |
+| `npm test` | Test del codice |
+| `npm run test:db` | Test del database e dei permessi |
+| `npm run test:e2e` | Percorsi completi nel browser, dopo `npm run build` |
+| `npm run tokens` | Aggiorna colori e misure da `design/tokens.json` |
+| `npm run db:types` | Aggiorna i tipi dopo una migrazione |
+
+## Metterla online
+
+Le uniche variabili sono quelle di `.env.example`. L'app gira su Vercel oppure come immagine Docker:
+
+```bash
+docker build -t fantamorto .
+docker run -p 3000:3000 --env-file .env.produzione fantamorto
+```
+
+Dietro un reverse proxy servono HTTPS e l'intestazione `Host` originale.
+
+Nel progetto Supabase online:
+
+- applica le migrazioni di `supabase/migrations`;
+- in Authentication, imposta l'indirizzo dell'app e aggiungi `https://<indirizzo>/auth/callback` tra quelli permessi;
+- usa `supabase/templates/codice.html` per le email "Confirm signup" e "Magic link", con codici di 6 cifre validi 600 secondi;
+- per entrare con Google, attiva il provider con le credenziali create su Google Cloud.
+
+## Regole per chi scrive codice
+
+Stanno in [AGENTS.md](AGENTS.md), per persone e assistenti AI. I caratteri in `src/app/fonts` hanno licenza SIL Open Font.

@@ -1,0 +1,16 @@
+.message {
+  display: flex;
+  gap: var(--passo-1);
+}
+
+.message:empty {
+  display: none;
+}
+
+.error {
+  color: var(--lumino);
+}
+
+.success {
+  color: var(--cipresso);
+}

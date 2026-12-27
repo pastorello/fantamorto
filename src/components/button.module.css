@@ -1,0 +1,56 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--passo-2);
+  min-height: var(--passo-12);
+  padding: var(--passo-2) var(--passo-6);
+  border: var(--linea-tratto) solid var(--viola);
+  border-radius: var(--angolo-smusso);
+  background: var(--viola);
+  color: var(--su-viola);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondary {
+  background: var(--carta-alta);
+  border-color: var(--inchiostro);
+  color: var(--inchiostro);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--inchiostro);
+    border-color: var(--inchiostro);
+    color: var(--carta);
+  }
+}
+
+.wide {
+  display: flex;
+  width: 100%;
+}
+
+.button:disabled {
+  background: var(--carta-ombra);
+  border-color: var(--carta-ombra);
+  color: var(--inchiostro-tenue);
+  cursor: not-allowed;
+}
+
+.text {
+  min-height: var(--passo-12);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--viola);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text:disabled {
+  color: var(--inchiostro-tenue);
+}
