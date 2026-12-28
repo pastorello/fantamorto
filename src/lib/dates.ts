@@ -12,6 +12,12 @@ export function parseDate(value: unknown): string | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : null;
 }
 
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
 export function oneYearAfter(date: string): string {
   const [year, month, day] = date.split("-");
   return `${Number(year) + 1}-${month}-${month === "02" && day === "29" ? "28" : day}`;

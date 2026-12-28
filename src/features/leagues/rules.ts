@@ -1,5 +1,5 @@
 import { cleanText } from "@/lib/clean-text";
-import { oneYearAfter, parseDate } from "@/lib/dates";
+import { addDays, oneYearAfter, parseDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 
 export type Bonus = { name: string; points: number };
@@ -9,21 +9,25 @@ export type Rules = {
   fixedPoints: number | null;
   captainDoubles: boolean;
   repeatedNames: boolean;
+  startsOn: string;
   endsOn: string;
   bonuses: Bonus[];
 };
 export type LeagueInput = Rules & { name: string };
-export type LeagueErrors = Partial<Record<"name" | "namesPerTeam" | "fixedPoints" | "endsOn" | "bonuses", string>>;
+export type LeagueErrors = Partial<Record<"name" | "namesPerTeam" | "fixedPoints" | "startsOn" | "endsOn" | "bonuses", string>>;
 
 export const MAX_BONUSES = 10;
 
 export function proposedRules(today: string): Rules {
+  // Una settimana per invitare e comporre le squadre.
+  const startsOn = addDays(today, 7);
   return {
     namesPerTeam: 10,
     fixedPoints: null,
     captainDoubles: true,
     repeatedNames: true,
-    endsOn: oneYearAfter(today),
+    startsOn,
+    endsOn: oneYearAfter(startsOn),
     bonuses: [],
   };
 }
@@ -63,14 +67,17 @@ export function parseLeague(form: FormData, today: string): { league: LeagueInpu
   const fixedPoints = fixed ? parseWhole(form.get("fixedPoints"), 1, 1000) : null;
   if (fixed && !fixedPoints) errors.fixedPoints = it.errors.fixedPoints;
 
+  const startsOn = parseDate(form.get("startsOn"));
+  if (!startsOn || startsOn < today) errors.startsOn = it.errors.startsOn;
+
   const endsOn = parseDate(form.get("endsOn"));
-  if (!endsOn || endsOn <= today) errors.endsOn = it.errors.endsOn;
+  if (!endsOn || endsOn <= (startsOn ?? today)) errors.endsOn = it.errors.endsOn;
 
   const bonuses = parseBonuses(form);
   if (!bonuses) errors.bonuses = it.errors.bonus;
   else if (bonuses.length > MAX_BONUSES) errors.bonuses = it.errors.tooManyBonuses;
 
-  if (!name || !namesPerTeam || !endsOn || !bonuses || Object.keys(errors).length > 0) return { errors };
+  if (!name || !namesPerTeam || !startsOn || !endsOn || !bonuses || Object.keys(errors).length > 0) return { errors };
   return {
     league: {
       name,
@@ -78,6 +85,7 @@ export function parseLeague(form: FormData, today: string): { league: LeagueInpu
       fixedPoints,
       captainDoubles: form.get("captain") === "double",
       repeatedNames: form.get("repeated") === "allowed",
+      startsOn,
       endsOn,
       bonuses,
     },

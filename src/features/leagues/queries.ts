@@ -24,6 +24,7 @@ type RulesRow = {
   fixed_points: number | null;
   captain_doubles: boolean;
   repeated_names: boolean;
+  starts_on: string;
   ends_on: string;
 };
 
@@ -32,6 +33,7 @@ const toRules = (row: RulesRow, bonuses: Bonus[]): Rules => ({
   fixedPoints: row.fixed_points,
   captainDoubles: row.captain_doubles,
   repeatedNames: row.repeated_names,
+  startsOn: row.starts_on,
   endsOn: row.ends_on,
   bonuses,
 });
@@ -56,7 +58,7 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
       .from("leagues")
       .select(
         `id, name, phase, admin_id,
-        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, ends_on),
+        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, starts_on, ends_on),
         league_bonuses (name, points),
         league_invites (code)`,
       )

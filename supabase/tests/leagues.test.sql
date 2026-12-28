@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(60);
+select plan(61);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'agnese@example.com'),
@@ -33,7 +33,7 @@ select is(
 -- Agnese crea la lega
 select pg_temp.act_as(1);
 insert into note select 'league', public.create_league(
-  'I Bravi di Lecco', 10, null, true, true, current_date + 365,
+  'I Bravi di Lecco', 10, null, true, true, current_date + 1, current_date + 365,
   '[{"name":"Compleanno","points":5},{"name":"Centenario","points":20}]'
 );
 
@@ -56,28 +56,32 @@ select throws_ok($$select public.renew_invite(pg_temp.league())$$, 'P0001', 'not
   'il codice nasce solo aprendo le iscrizioni');
 
 select throws_ok(
-  $$select public.create_league('Lega', 2, null, true, true, current_date + 1, '[]')$$,
+  $$select public.create_league('Lega', 2, null, true, true, current_date + 1, current_date + 2, '[]')$$,
   '23514', null, 'meno di 3 nomi è rifiutato'
 );
 select throws_ok(
-  $$select public.create_league('Lega', 21, null, true, true, current_date + 1, '[]')$$,
+  $$select public.create_league('Lega', 21, null, true, true, current_date + 1, current_date + 2, '[]')$$,
   '23514', null, 'più di 20 nomi è rifiutato'
 );
 select throws_ok(
-  $$select public.create_league('Lega', 10, 0, true, true, current_date + 1, '[]')$$,
+  $$select public.create_league('Lega', 10, 0, true, true, current_date + 1, current_date + 2, '[]')$$,
   '23514', null, 'zero punti fissi è rifiutato'
 );
 select throws_ok(
-  $$select public.create_league('Lega', 10, null, true, true, (now() at time zone 'Europe/Rome')::date, '[]')$$,
-  'P0001', 'end_in_past', 'la fine deve essere nel futuro'
+  $$select public.create_league('Lega', 10, null, true, true, (now() at time zone 'Europe/Rome')::date - 1, current_date + 9, '[]')$$,
+  'P0001', 'start_in_past', 'non si inizia nel passato'
 );
 select throws_ok(
-  $$select public.create_league('Lega', 10, null, true, true, current_date + 2,
+  $$select public.create_league('Lega', 10, null, true, true, current_date + 9, current_date + 9, '[]')$$,
+  '23514', null, 'la fine viene dopo l''inizio'
+);
+select throws_ok(
+  $$select public.create_league('Lega', 10, null, true, true, current_date + 1, current_date + 2,
     (select jsonb_agg(jsonb_build_object('name', 'Bonus', 'points', 1)) from generate_series(1, 11)))$$,
   '23514', null, 'l''undicesimo bonus è rifiutato'
 );
 select throws_ok(
-  $$select public.create_league(' L', 10, null, true, true, current_date + 2, '[]')$$,
+  $$select public.create_league(' L', 10, null, true, true, current_date + 1, current_date + 2, '[]')$$,
   '23514', null, 'un nome non pulito è rifiutato'
 );
 select is((select count(*) from public.leagues), 1::bigint, 'una creazione rifiutata non lascia tracce');
@@ -117,9 +121,9 @@ select is(public.join_league('ZZZZZZZZ'), null, 'un codice inventato non apre ni
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
 select results_eq(
-  $$select league_name, admin_name, names_per_team::int, bonuses from public.invite_preview(pg_temp.note('code'))$$,
-  $$values ('I Bravi di Lecco', 'Agnese', 10, '[{"name":"Compleanno","points":5},{"name":"Centenario","points":20}]'::jsonb)$$,
-  'con il codice si leggono nome, chi invita e regole'
+  $$select league_name, admin_name, names_per_team::int, starts_on, bonuses from public.invite_preview(pg_temp.note('code'))$$,
+  $$values ('I Bravi di Lecco', 'Agnese', 10, current_date + 1, '[{"name":"Compleanno","points":5},{"name":"Centenario","points":20}]'::jsonb)$$,
+  'con il codice si leggono nome, chi invita, regole e inizio'
 );
 select is_empty($$select * from public.invite_preview('ZZZZZZZZ')$$, 'con un codice inventato niente');
 select throws_ok('select * from public.leagues', '42501', null, 'chi non è entrato non legge le leghe');
@@ -138,7 +142,7 @@ select results_eq(
 select is_empty('select * from public.league_invites', 'ma non il codice');
 select is((select count(*) from public.profiles), 1::bigint, 'né i profili degli altri');
 select throws_ok(
-  $$select public.update_league(pg_temp.league(), 'Mia', 3, null, true, true, current_date + 9, '[]')$$,
+  $$select public.update_league(pg_temp.league(), 'Mia', 3, null, true, true, current_date + 1, current_date + 9, '[]')$$,
   '42501', 'not_admin', 'non cambia le regole'
 );
 select throws_ok(
@@ -151,7 +155,7 @@ select throws_ok(
 
 -- Agnese corregge le regole, disattiva il codice e ne crea uno nuovo
 select pg_temp.act_as(1);
-select public.update_league(pg_temp.league(), 'I Bravi', 5, 50, false, false, current_date + 100, '[]');
+select public.update_league(pg_temp.league(), 'I Bravi', 5, 50, false, false, current_date + 1, current_date + 100, '[]');
 select results_eq(
   'select version, names_per_team::int, fixed_points::int from public.league_rules order by version desc',
   'values (2, 5, 50), (1, 10, null)', 'ogni modifica è una versione nuova'
@@ -185,7 +189,7 @@ select throws_ok(
   'P0001', 'already_started', 'dopo l''avvio non si toglie nessuno'
 );
 select throws_ok(
-  $$select public.update_league(pg_temp.league(), 'Tardi', 3, null, true, true, current_date + 9, '[]')$$,
+  $$select public.update_league(pg_temp.league(), 'Tardi', 3, null, true, true, current_date + 1, current_date + 9, '[]')$$,
   'P0001', 'already_started', 'dopo l''avvio questa strada è chiusa'
 );
 select pg_temp.act_as(3);

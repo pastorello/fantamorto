@@ -9,7 +9,8 @@ const VALID: [string, string][] = [
   ["scoring", "age"],
   ["captain", "double"],
   ["repeated", "allowed"],
-  ["endsOn", "2027-12-28"],
+  ["startsOn", "2027-01-04"],
+  ["endsOn", "2028-01-04"],
 ];
 
 function form(changes: Record<string, string> = {}, extra: [string, string][] = []) {
@@ -44,7 +45,10 @@ test.each([
   ["namesPerTeam", { namesPerTeam: "2" }, []],
   ["namesPerTeam", { namesPerTeam: "21" }, []],
   ["namesPerTeam", { namesPerTeam: "3.5" }, []],
-  ["endsOn", { endsOn: TODAY }, []],
+  ["startsOn", { startsOn: "2026-12-27" }, []],
+  ["startsOn", { startsOn: "" }, []],
+  ["endsOn", { endsOn: "2027-01-04" }, []],
+  ["endsOn", { endsOn: "" }, []],
   ["fixedPoints", { scoring: "fixed" }, [["fixedPoints", "0"]]],
   ["bonuses", {}, [["bonusName", "Compleanno"], ["bonusPoints", ""]]],
   ["bonuses", {}, Array.from({ length: 11 }, () => [["bonusName", "Uno"], ["bonusPoints", "1"]]).flat()],

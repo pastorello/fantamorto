@@ -12,6 +12,7 @@ import { hasStarted } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { RulesList } from "@/features/leagues/rules-list";
 import { ShareInvite } from "@/features/leagues/share-invite";
+import { formatDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 import styles from "./league.module.css";
 
@@ -30,7 +31,8 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
     <Screen title={it.league.title} back="/">
       <div className={styles.heading}>
         <h2 className="titolo">{league.name}</h2>
-        <p className="azione">{it.phases[league.phase]}</p>
+        <p className={`azione ${styles.phase}`}>{it.phases[league.phase]}</p>
+        {!hasStarted(league.phase) && <p>{it.league.startsOn(formatDate(league.rules.startsOn))}</p>}
       </div>
       {isAdmin && league.phase === "preparation" && (
         <section className={stack.group}>

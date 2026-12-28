@@ -47,14 +47,14 @@ isOneToOne: true
                   ]
                 },"league_rules": {
                   Row: {
-                    "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"version": number
+                    "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"starts_on": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"captain_doubles": boolean,"created_at"?: string,"ends_on": string,"fixed_points"?: number | null,"league_id": string,"names_per_team": number,"reason"?: string | null,"repeated_names": boolean,"version": number
+                    "author_id"?: string | null,"captain_doubles": boolean,"created_at"?: string,"ends_on": string,"fixed_points"?: number | null,"league_id": string,"names_per_team": number,"reason"?: string | null,"repeated_names": boolean,"starts_on": string,"version": number
                   }
                   Update: {
-                    "author_id"?: string | null,"captain_doubles"?: boolean,"created_at"?: string,"ends_on"?: string,"fixed_points"?: number | null,"league_id"?: string,"names_per_team"?: number,"reason"?: string | null,"repeated_names"?: boolean,"version"?: number
+                    "author_id"?: string | null,"captain_doubles"?: boolean,"created_at"?: string,"ends_on"?: string,"fixed_points"?: number | null,"league_id"?: string,"names_per_team"?: number,"reason"?: string | null,"repeated_names"?: boolean,"starts_on"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -138,14 +138,14 @@ isOneToOne: false
           }
           Functions: {
             "create_league":
-{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: string
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: string
                            },
 "disable_invite":
 { Args: { "p_league": string }; Returns: undefined
                            },
 "invite_preview":
 { Args: { "p_code": string }; Returns: {
-              "admin_name": string,"bonuses": Json,"captain_doubles": boolean,"ends_on": string,"fixed_points": number,"league_name": string,"names_per_team": number,"repeated_names": boolean
+              "admin_name": string,"bonuses": Json,"captain_doubles": boolean,"ends_on": string,"fixed_points": number,"league_name": string,"names_per_team": number,"repeated_names": boolean,"starts_on": string
             }[]
                            },
 "join_league":
@@ -169,7 +169,7 @@ isOneToOne: false
 { Args: { "p_league": string,"p_player": string }; Returns: undefined
                            },
 "update_league":
-{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: undefined
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: undefined
                            }
           }
           Enums: {

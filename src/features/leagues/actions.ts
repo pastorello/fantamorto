@@ -31,6 +31,7 @@ const toArgs = (league: LeagueInput) => ({
   p_fixed_points: league.fixedPoints as number,
   p_captain_doubles: league.captainDoubles,
   p_repeated_names: league.repeatedNames,
+  p_starts_on: league.startsOn,
   p_ends_on: league.endsOn,
   p_bonuses: league.bonuses,
 });
