@@ -1,0 +1,23 @@
+.list {
+  margin: 0;
+}
+
+.list div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--passo-4);
+  padding: var(--passo-2) 0;
+  border-top: var(--linea-filo) solid var(--filo);
+}
+
+.list dt {
+  min-width: 0;
+  color: var(--inchiostro-tenue);
+  overflow-wrap: anywhere;
+}
+
+.list dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+}

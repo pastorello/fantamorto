@@ -1,0 +1,23 @@
+.form {
+  display: grid;
+  gap: var(--passo-8);
+}
+
+.bonus {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: 0 var(--passo-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bonus legend {
+  margin-bottom: var(--passo-1);
+  padding: 0;
+}
+
+.bonus button {
+  justify-self: start;
+}

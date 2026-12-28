@@ -1,0 +1,103 @@
+import "server-only";
+import { cache } from "react";
+import type { Database } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+import type { Bonus, Rules } from "./rules";
+
+export type Phase = Database["public"]["Enums"]["league_phase"];
+export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean };
+export type League = {
+  id: string;
+  name: string;
+  phase: Phase;
+  adminId: string;
+  rules: Rules;
+  players: Player[];
+  /** Null se il codice è disattivato, o se chi guarda non amministra la lega. */
+  inviteCode: string | null;
+};
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+type RulesRow = {
+  names_per_team: number;
+  fixed_points: number | null;
+  captain_doubles: boolean;
+  repeated_names: boolean;
+  ends_on: string;
+};
+
+const toRules = (row: RulesRow, bonuses: Bonus[]): Rules => ({
+  namesPerTeam: row.names_per_team,
+  fixedPoints: row.fixed_points,
+  captainDoubles: row.captain_doubles,
+  repeatedNames: row.repeated_names,
+  endsOn: row.ends_on,
+  bonuses,
+});
+
+/** Le leghe di chi guarda: le altre le nasconde il database. */
+export async function getMyLeagues() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("leagues")
+    .select("id, name, phase")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Lettura delle leghe non riuscita: ${error.code}`);
+  return data;
+}
+
+/** Null se la lega non esiste o chi guarda non ne fa parte: da fuori le due cose sono uguali. */
+export const getLeague = cache(async (id: string): Promise<League | null> => {
+  if (!UUID.test(id)) return null;
+  const supabase = await createClient();
+  const [league, players] = await Promise.all([
+    supabase
+      .from("leagues")
+      .select(
+        `id, name, phase, admin_id,
+        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, ends_on),
+        league_bonuses (name, points),
+        league_invites (code)`,
+      )
+      .eq("id", id)
+      .order("version", { referencedTable: "league_rules", ascending: false })
+      .limit(1, { referencedTable: "league_rules" })
+      .order("position", { referencedTable: "league_bonuses" })
+      .maybeSingle(),
+    supabase.rpc("league_players", { p_league: id }),
+  ]);
+  const error = league.error ?? players.error;
+  if (error || !players.data) throw new Error(`Lettura della lega non riuscita: ${error?.code}`);
+  if (!league.data) return null;
+
+  const { league_rules, league_bonuses, league_invites, ...row } = league.data;
+  return {
+    id: row.id,
+    name: row.name,
+    phase: row.phase,
+    adminId: row.admin_id,
+    rules: toRules(league_rules[0], league_bonuses),
+    players: players.data.map((player) => ({
+      id: player.player_id,
+      name: player.display_name,
+      isAdmin: player.is_admin,
+      ready: player.ready,
+    })),
+    inviteCode: league_invites?.code ?? null,
+  };
+});
+
+/** Ciò che vede chi ha il codice, anche senza essere entrato. Null se il codice non vale. */
+export const getInvite = cache(async (code: string) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("invite_preview", { p_code: code }).maybeSingle();
+  if (error) throw new Error(`Lettura dell'invito non riuscita: ${error.code}`);
+  return (
+    data && {
+      league: data.league_name,
+      admin: data.admin_name,
+      rules: toRules(data, data.bonuses as Bonus[]),
+    }
+  );
+});

@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { ButtonLink } from "@/components/button";
+import { Icon } from "@/components/icon";
+import rows from "@/components/rows.module.css";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { getViewer, requirePlayer } from "@/features/auth/viewer";
+import { getMyLeagues } from "@/features/leagues/queries";
 import { it } from "@/messages/it";
 import styles from "./home.module.css";
 
@@ -24,27 +28,64 @@ function Welcome() {
           ))}
         </ol>
       </section>
-      <div className={stack.push}>
-        <ButtonLink href="/accedi" wide>
-          {it.home.enter}
+      <div className={`${stack.group} ${stack.push}`}>
+        <StartButtons />
+        <ButtonLink href="/accedi" variant="text">
+          {it.home.signIn}
         </ButtonLink>
       </div>
     </Screen>
   );
 }
 
+function StartButtons() {
+  return (
+    <>
+      <ButtonLink href="/leghe/nuova" wide>
+        {it.home.create}
+      </ButtonLink>
+      <ButtonLink href="/codice" variant="secondary" wide>
+        {it.home.enterCode}
+      </ButtonLink>
+    </>
+  );
+}
+
 async function PlayerHome() {
   const { displayName } = await requirePlayer("/");
+  const leagues = await getMyLeagues();
   return (
     <Screen>
       <h1 className="titolo">{it.home.greeting(displayName)}</h1>
-      <section className={styles.empty}>
-        <h2 className="titoletto">{it.home.emptyTitle}</h2>
-        <p className="tenue">{it.home.emptyText}</p>
-      </section>
-      <ButtonLink href="/profilo" variant="secondary" wide>
-        {it.home.profile}
-      </ButtonLink>
+      {leagues.length > 0 ? (
+        <section className={stack.group}>
+          <h2 className="titoletto">{it.home.leagues}</h2>
+          <ul className={rows.rows}>
+            {leagues.map((league) => (
+              <li key={league.id}>
+                <Link href={`/leghe/${league.id}`} className={`${rows.row} ${rows.link}`}>
+                  <span className={rows.main}>
+                    <span className="nome">{league.name}</span>
+                    <span className="dettaglio tenue">{it.phases[league.phase]}</span>
+                  </span>
+                  <Icon name="avanti" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <section className={styles.empty}>
+          <h2 className="titoletto">{it.home.emptyTitle}</h2>
+          <p className="tenue">{it.home.emptyText}</p>
+        </section>
+      )}
+      <div className={`${stack.group} ${stack.push}`}>
+        <StartButtons />
+        <ButtonLink href="/profilo" variant="text">
+          {it.home.profile}
+        </ButtonLink>
+      </div>
     </Screen>
   );
 }

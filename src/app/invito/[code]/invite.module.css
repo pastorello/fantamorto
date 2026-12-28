@@ -1,0 +1,10 @@
+.manifesto {
+  display: grid;
+  gap: var(--passo-3);
+  padding: var(--passo-6) var(--passo-4);
+  border: var(--linea-lutto) solid var(--manifesto-inchiostro);
+  background: var(--manifesto);
+  color: var(--manifesto-inchiostro);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

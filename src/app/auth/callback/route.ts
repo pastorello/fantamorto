@@ -1,4 +1,6 @@
 import type { NextRequest } from "next/server";
+import { getViewer } from "@/features/auth/viewer";
+import { destinationAfterSignIn } from "@/features/leagues/pending-invite";
 import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +13,10 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) location = safePath(params.get("next"));
+    if (!error) {
+      const viewer = await getViewer();
+      location = await destinationAfterSignIn(safePath(params.get("next")), Boolean(viewer?.displayName));
+    }
   }
 
   return new Response(null, {

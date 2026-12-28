@@ -1,0 +1,123 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import type { FormState } from "@/components/form-state";
+import { getViewer, requirePlayer } from "@/features/auth/viewer";
+import { todayInRome } from "@/lib/dates";
+import { withNext } from "@/lib/safe-path";
+import { createClient } from "@/lib/supabase/server";
+import { it } from "@/messages/it";
+import { parseInviteCode } from "./invite-code";
+import { invitePath, joinWithCode, rememberInvite } from "./pending-invite";
+import { getInvite } from "./queries";
+import { parseLeague, type LeagueErrors, type LeagueInput } from "./rules";
+
+// Chi può fare cosa, e in quale fase, lo decide il database: qui si traducono solo le risposte.
+
+export type LeagueFormState = { errors?: LeagueErrors; error?: string };
+
+function explain(action: string, error: { code: string; message: string }): string {
+  if (error.message === "not_admin") return it.errors.notAdmin;
+  if (error.message === "already_started") return it.errors.alreadyStarted;
+  console.error(`${action}: non riuscito`, error.code);
+  return it.errors.generic;
+}
+
+const toArgs = (league: LeagueInput) => ({
+  p_name: league.name,
+  p_names_per_team: league.namesPerTeam,
+  // I tipi generati non dicono che questo argomento può essere null.
+  p_fixed_points: league.fixedPoints as number,
+  p_captain_doubles: league.captainDoubles,
+  p_repeated_names: league.repeatedNames,
+  p_ends_on: league.endsOn,
+  p_bonuses: league.bonuses,
+});
+
+export async function createLeague(_: LeagueFormState, form: FormData): Promise<LeagueFormState> {
+  await requirePlayer("/leghe/nuova");
+  const parsed = parseLeague(form, todayInRome());
+  if ("errors" in parsed) return parsed;
+
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("create_league", toArgs(parsed.league));
+  if (error) return { error: explain("Creazione della lega", error) };
+  redirect(`/leghe/${id}`);
+}
+
+export async function updateLeague(
+  id: string,
+  _: LeagueFormState,
+  form: FormData,
+): Promise<LeagueFormState> {
+  await requirePlayer(`/leghe/${id}/regole`);
+  const parsed = parseLeague(form, todayInRome());
+  if ("errors" in parsed) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_league", { p_league: id, ...toArgs(parsed.league) });
+  if (error) return { error: explain("Modifica della lega", error) };
+  redirect(`/leghe/${id}`);
+}
+
+export async function openEnrollment(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { error } = await (await createClient()).rpc("open_enrollment", { p_league: id });
+  if (error) return { error: explain("Apertura delle iscrizioni", error) };
+  refresh();
+  return {};
+}
+
+export async function disableInvite(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { error } = await (await createClient()).rpc("disable_invite", { p_league: id });
+  if (error) return { error: explain("Disattivazione del codice", error) };
+  refresh();
+  return {};
+}
+
+export async function renewInvite(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { error } = await (await createClient()).rpc("renew_invite", { p_league: id });
+  if (error) return { error: explain("Nuovo codice", error) };
+  refresh();
+  return {};
+}
+
+export async function removePlayer(id: string, playerId: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { error } = await (
+    await createClient()
+  ).rpc("remove_player", { p_league: id, p_player: playerId });
+  if (error) return { error: explain("Rimozione di una persona", error) };
+  redirect(`/leghe/${id}`);
+}
+
+export async function transferAdmin(id: string, playerId: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { error } = await (
+    await createClient()
+  ).rpc("transfer_admin", { p_league: id, p_player: playerId });
+  if (error) return { error: explain("Passaggio del ruolo", error) };
+  redirect(`/leghe/${id}`);
+}
+
+export async function findInvite(_: FormState, form: FormData): Promise<FormState> {
+  const typed = String(form.get("code") ?? "");
+  const code = parseInviteCode(typed);
+  if (!code) return { error: it.errors.inviteFormat, value: typed };
+  if (!(await getInvite(code))) return { error: it.errors.inviteUnknown, value: typed };
+  redirect(invitePath(code));
+}
+
+export async function acceptInvite(typed: string): Promise<FormState> {
+  const code = parseInviteCode(typed);
+  if (!code) return { error: it.errors.inviteFormat };
+  const viewer = await getViewer();
+  if (!viewer?.displayName) {
+    await rememberInvite(code);
+    redirect(withNext(viewer ? "/nome" : "/accedi", invitePath(code)));
+  }
+  redirect(await joinWithCode(code));
+}

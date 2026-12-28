@@ -5,7 +5,119 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "league_bonuses": {
+                  Row: {
+                    "id": string,"league_id": string,"name": string,"points": number,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"league_id": string,"name": string,"points": number,"position": number
+                  }
+                  Update: {
+                    "id"?: string,"league_id"?: string,"name"?: string,"points"?: number,"position"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_bonuses_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"league_invites": {
+                  Row: {
+                    "code": string,"created_at": string,"league_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"league_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"league_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_invites_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: true
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"league_rules": {
+                  Row: {
+                    "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"captain_doubles": boolean,"created_at"?: string,"ends_on": string,"fixed_points"?: number | null,"league_id": string,"names_per_team": number,"reason"?: string | null,"repeated_names": boolean,"version": number
+                  }
+                  Update: {
+                    "author_id"?: string | null,"captain_doubles"?: boolean,"created_at"?: string,"ends_on"?: string,"fixed_points"?: number | null,"league_id"?: string,"names_per_team"?: number,"reason"?: string | null,"repeated_names"?: boolean,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_rules_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "league_rules_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leagues": {
+                  Row: {
+                    "admin_id": string,"created_at": string,"id": string,"name": string,"phase": Database["public"]['Enums']["league_phase"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id": string,"created_at"?: string,"id"?: string,"name": string,"phase"?: Database["public"]['Enums']["league_phase"],"updated_at"?: string
+                  }
+                  Update: {
+                    "admin_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"phase"?: Database["public"]['Enums']["league_phase"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_is_member"
+      columns: ["id","admin_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["league_id","player_id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "joined_at": string,"league_id": string,"player_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "joined_at"?: string,"league_id": string,"player_id": string
+                  }
+                  Update: {
+                    "joined_at"?: string,"league_id"?: string,"player_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"email_notifications": boolean,"id": string,"updated_at": string
                   }
@@ -25,10 +137,43 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "create_league":
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: string
+                           },
+"disable_invite":
+{ Args: { "p_league": string }; Returns: undefined
+                           },
+"invite_preview":
+{ Args: { "p_code": string }; Returns: {
+              "admin_name": string,"bonuses": Json,"captain_doubles": boolean,"ends_on": string,"fixed_points": number,"league_name": string,"names_per_team": number,"repeated_names": boolean
+            }[]
+                           },
+"join_league":
+{ Args: { "p_code": string }; Returns: string
+                           },
+"league_players":
+{ Args: { "p_league": string }; Returns: {
+              "display_name": string,"is_admin": boolean,"player_id": string,"ready": boolean
+            }[]
+                           },
+"open_enrollment":
+{ Args: { "p_league": string }; Returns: undefined
+                           },
+"remove_player":
+{ Args: { "p_league": string,"p_player": string }; Returns: undefined
+                           },
+"renew_invite":
+{ Args: { "p_league": string }; Returns: undefined
+                           },
+"transfer_admin":
+{ Args: { "p_league": string,"p_player": string }; Returns: undefined
+                           },
+"update_league":
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: undefined
+                           }
           }
           Enums: {
-            [_ in never]: never
+            "league_phase": "preparation"|"enrollment"|"running"|"finished"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -144,7 +289,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "league_phase": ["preparation", "enrollment", "running", "finished"]
           }
         }
 } as const
