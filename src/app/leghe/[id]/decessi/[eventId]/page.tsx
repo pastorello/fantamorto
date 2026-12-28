@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ButtonLink } from "@/components/button";
 import { LeagueBar } from "@/components/league-bar";
 import { Manifesto } from "@/components/manifesto";
 import { Screen } from "@/components/screen";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: it.death.title };
 
 export default async function DeathPage({ params }: PageProps<"/leghe/[id]/decessi/[eventId]">) {
   const { id, eventId } = await params;
-  await requirePlayer(`/leghe/${id}/decessi/${eventId}`);
+  const viewer = await requirePlayer(`/leghe/${id}/decessi/${eventId}`);
   const league = await getLeague(id);
   if (!league) notFound();
   const [deaths, allPoints] = await Promise.all([getDeaths(id, "confirmed"), getPoints(id)]);
@@ -61,6 +62,11 @@ export default async function DeathPage({ params }: PageProps<"/leghe/[id]/deces
         </section>
       ))}
       <p className="dettaglio tenue">{decision}</p>
+      {league.adminId === viewer.id && league.phase === "running" && (
+        <ButtonLink href={`/leghe/${id}/decessi/${eventId}/correggi`} variant="secondary" wide>
+          {it.correct.title}
+        </ButtonLink>
+      )}
     </Screen>
   );
 }

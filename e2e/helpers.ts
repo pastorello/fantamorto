@@ -26,13 +26,15 @@ export async function signIn(page: Page, email: string, count = 1) {
   await page.getByRole("button", { name: "Entra" }).click();
 }
 
-/** Una persona nuova, con il suo account e il suo nome, sulla pagina iniziale. */
-export async function register(page: Page, name: string) {
+/** Una persona nuova, con il suo account e il suo nome, sulla pagina iniziale. Restituisce la sua email. */
+export async function register(page: Page, name: string): Promise<string> {
+  const email = newEmail();
   await page.goto("/accedi");
-  await signIn(page, newEmail());
+  await signIn(page, email);
   await page.getByLabel("Il tuo nome").fill(name);
   await page.getByRole("button", { name: "Continua" }).click();
   await expect(page.getByRole("heading", { name: `Ciao, ${name}` })).toBeVisible();
+  return email;
 }
 
 export async function createLeague(page: Page, name: string) {

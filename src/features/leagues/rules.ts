@@ -39,19 +39,43 @@ function parseWhole(value: unknown, min: number, max: number): number | null {
   return number >= min && number <= max ? number : null;
 }
 
-function parseBonuses(form: FormData): Bonus[] | null {
+function parseBonuses(form: FormData): RuleChange["bonuses"] | null {
   const names = form.getAll("bonusName");
   const points = form.getAll("bonusPoints");
+  const ids = form.getAll("bonusId");
   if (names.length !== points.length) return null;
-  const bonuses: Bonus[] = [];
+  const bonuses: RuleChange["bonuses"] = [];
   for (const [i, typed] of names.entries()) {
     if (typed === "" && points[i] === "") continue; // Una riga lasciata vuota non è un bonus.
     const name = cleanText(typed, 2, 40);
     const value = parseWhole(points[i], 1, 1000);
     if (!name || !value) return null;
-    bonuses.push({ name, points: value });
+    bonuses.push({ id: ids[i] ? String(ids[i]) : null, name, points: value });
   }
   return bonuses;
+}
+
+export type RuleChange = {
+  fixedPoints: number | null;
+  captainDoubles: boolean;
+  endsOn: string;
+  /** `id` null per un bonus nuovo. */
+  bonuses: (Bonus & { id: string | null })[];
+};
+
+/** Legge il modulo delle regole dopo l'avvio. Il numero di nomi e i nomi ripetuti non ci sono. */
+export function parseRuleChange(form: FormData): { change: RuleChange } | { errors: LeagueErrors } {
+  const errors: LeagueErrors = {};
+  const fixed = form.get("scoring") === "fixed";
+  const fixedPoints = fixed ? parseWhole(form.get("fixedPoints"), 1, 1000) : null;
+  if (fixed && !fixedPoints) errors.fixedPoints = it.errors.fixedPoints;
+  const endsOn = parseDate(form.get("endsOn"));
+  if (!endsOn) errors.endsOn = it.errors.endsOnRunning;
+  const bonuses = parseBonuses(form);
+  if (!bonuses) errors.bonuses = it.errors.bonus;
+  else if (bonuses.length > MAX_BONUSES) errors.bonuses = it.errors.tooManyBonuses;
+  if (!endsOn || !bonuses || Object.keys(errors).length > 0) return { errors };
+  return { change: { fixedPoints, captainDoubles: form.get("captain") === "double", endsOn, bonuses } };
 }
 
 /** Legge il modulo della lega. Gli stessi limiti valgono nel database. */
@@ -88,7 +112,7 @@ export function parseLeague(form: FormData, today: string): { league: LeagueInpu
       repeatedNames: form.get("repeated") === "allowed",
       startsOn,
       endsOn,
-      bonuses,
+      bonuses: bonuses.map(({ name, points }) => ({ name, points })),
     },
   };
 }

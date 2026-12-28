@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
-import { getViewer } from "@/features/auth/viewer";
+import { getViewer, requirePlayer } from "@/features/auth/viewer";
 import { destinationAfterSignIn } from "@/features/leagues/pending-invite";
 import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
@@ -39,4 +39,18 @@ export async function changeName(_: FormState, form: FormData): Promise<FormStat
   const state = await saveName(form);
   if (state.success) revalidatePath("/", "layout");
   return state;
+}
+
+export async function setNotifications(on: boolean): Promise<FormState> {
+  const viewer = await requirePlayer("/profilo");
+  const { error } = await (await createClient())
+    .from("profiles")
+    .update({ email_notifications: on })
+    .eq("id", viewer.id);
+  if (error) {
+    console.error("Salvataggio degli avvisi non riuscito", error.code);
+    return { error: it.errors.generic };
+  }
+  refresh();
+  return {};
 }

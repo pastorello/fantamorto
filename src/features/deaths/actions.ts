@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { requirePlayer } from "@/features/auth/viewer";
 import { explain } from "@/features/leagues/explain";
+import { cleanText } from "@/lib/clean-text";
 import { parseDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
@@ -67,5 +68,36 @@ export async function reportDeath(leagueId: string, _: ReportState, form: FormDa
     p_bonuses: texts(form, "bonus"),
   });
   if (error) return { error: explain("Segnalazione di un decesso", error) };
+  redirect(`/leghe/${leagueId}/decessi/${eventId}`);
+}
+
+export async function cancelDeath(
+  leagueId: string,
+  eventId: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requirePlayer(`/leghe/${leagueId}/decessi/${eventId}/correggi`);
+  const typed = String(form.get("reason") ?? "");
+  const reason = cleanText(typed, 2, 200);
+  if (!reason) return { error: it.errors.reason, value: typed };
+  const { error } = await (
+    await createClient()
+  ).rpc("cancel_death", { p_event: eventId, p_reason: reason });
+  if (error) return { error: explain("Annullamento di una conferma", error), value: typed };
+  redirect(`/leghe/${leagueId}`);
+}
+
+export async function changeBonuses(
+  leagueId: string,
+  eventId: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requirePlayer(`/leghe/${leagueId}/decessi/${eventId}/correggi`);
+  const { error } = await (
+    await createClient()
+  ).rpc("change_bonuses", { p_event: eventId, p_bonuses: texts(form, "bonus") });
+  if (error) return { error: explain("Cambio dei bonus", error) };
   redirect(`/leghe/${leagueId}/decessi/${eventId}`);
 }

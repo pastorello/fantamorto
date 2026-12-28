@@ -1,5 +1,6 @@
-// Una finta Wikidata per i test: stessa forma delle risposte vere, personaggi dei Promessi sposi.
-// POST /persone aggiunge o cambia una persona, così un test può farla morire.
+// I servizi esterni finti dei test. Wikidata: stessa forma delle risposte vere, personaggi dei
+// Promessi sposi. POST /persone aggiunge o cambia una persona, così un test può farla morire.
+// Brevo: tiene le email ricevute, che si leggono con GET /email?a=indirizzo.
 import { createServer } from "node:http";
 
 const people = new Map();
@@ -72,6 +73,7 @@ function search(query) {
     .map(({ id }) => ({ ns: 0, title: id }));
 }
 
+const emails = [];
 const slowedDown = new Set();
 
 createServer(async (request, response) => {
@@ -83,6 +85,16 @@ createServer(async (request, response) => {
     let text = "";
     for await (const chunk of request) text += chunk;
     return send(200, put(JSON.parse(text)));
+  }
+  if (url.pathname === "/email" && request.method === "POST") {
+    if (request.headers["api-key"] !== "chiave-finta") return send(401, {});
+    let text = "";
+    for await (const chunk of request) text += chunk;
+    emails.push(JSON.parse(text));
+    return send(201, { messageId: `<${emails.length}@example.com>` });
+  }
+  if (url.pathname === "/email") {
+    return send(200, emails.filter(({ to }) => to[0].email === url.searchParams.get("a")));
   }
   if (url.pathname !== "/w/api.php") return send(200, {});
 

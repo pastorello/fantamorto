@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { getViewer, requirePlayer } from "@/features/auth/viewer";
+import { getStandings } from "@/features/deaths/queries";
+import { cleanText } from "@/lib/clean-text";
 import { todayInRome } from "@/lib/dates";
 import { withNext } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
@@ -12,11 +14,20 @@ import { explain } from "./explain";
 import { parseInviteCode } from "./invite-code";
 import { invitePath, joinWithCode, rememberInvite } from "./pending-invite";
 import { getInvite } from "./queries";
-import { parseLeague, type LeagueErrors, type LeagueInput } from "./rules";
+import { parseLeague, parseRuleChange, type LeagueErrors, type LeagueInput } from "./rules";
 
 // Chi può fare cosa, e in quale fase, lo decide il database: qui si traducono solo le risposte.
 
 export type LeagueFormState = { errors?: LeagueErrors; error?: string };
+export type PreviewRow = {
+  id: string;
+  name: string;
+  place: number;
+  points: number;
+  /** Come sta adesso, se cambia. */
+  was?: { place: number; points: number };
+};
+export type ChangeRulesState = LeagueFormState & { preview?: PreviewRow[]; reasonError?: string };
 
 const toArgs = (league: LeagueInput) => ({
   p_name: league.name,
@@ -53,6 +64,47 @@ export async function updateLeague(
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_league", { p_league: id, ...toArgs(parsed.league) });
   if (error) return { error: explain("Modifica della lega", error) };
+  redirect(`/leghe/${id}`);
+}
+
+/** A lega avviata. Con `intent` «save» salva, altrimenti mostra solo come cambierebbe la classifica. */
+export async function changeRules(
+  id: string,
+  _: ChangeRulesState,
+  form: FormData,
+): Promise<ChangeRulesState> {
+  await requirePlayer(`/leghe/${id}/regole/cambia`);
+  const parsed = parseRuleChange(form);
+  if ("errors" in parsed) return parsed;
+  const { change } = parsed;
+  const args = {
+    p_league: id,
+    p_fixed_points: change.fixedPoints as number,
+    p_captain_doubles: change.captainDoubles,
+    p_ends_on: change.endsOn,
+    p_bonuses: change.bonuses,
+  };
+
+  const supabase = await createClient();
+  const [now, { data, error }] = await Promise.all([getStandings(id), supabase.rpc("preview_rules", args)]);
+  if (error) return { error: explain("Anteprima delle regole", error) };
+  const preview = data.map((row) => {
+    const was = now.find((player) => player.id === row.player_id);
+    const changed = was && (was.place !== row.place || was.points !== row.points);
+    return {
+      id: row.player_id,
+      name: row.display_name,
+      place: row.place,
+      points: row.points,
+      was: changed ? { place: was.place, points: was.points } : undefined,
+    };
+  });
+  if (form.get("intent") !== "save") return { preview };
+
+  const reason = cleanText(form.get("reason"), 2, 200);
+  if (!reason) return { preview, reasonError: it.errors.reason };
+  const saved = await supabase.rpc("change_rules", { ...args, p_reason: reason });
+  if (saved.error) return { preview, error: explain("Cambio delle regole", saved.error) };
   redirect(`/leghe/${id}`);
 }
 

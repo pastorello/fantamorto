@@ -207,6 +207,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "attempts": number,"claimed_at": string | null,"created_at": string,"event_id": string | null,"id": string,"league_id": string,"log_id": number | null,"next_try_at": string,"player_id": string,"sent_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"event_id"?: string | null,"id"?: string,"league_id": string,"log_id"?: number | null,"next_try_at"?: string,"player_id": string,"sent_at"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"event_id"?: string | null,"id"?: string,"league_id"?: string,"log_id"?: number | null,"next_try_at"?: string,"player_id"?: string,"sent_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "death_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_log_id_fkey"
+      columns: ["log_id"]
+isOneToOne: false
+      referencedRelation: "league_log"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"people": {
                   Row: {
                     "born_on": string,"checked_at": string,"dead": boolean,"died_on": string | null,"id": string,"name": string,"occupation": string | null
@@ -270,8 +308,22 @@ isOneToOne: false
             "add_pick":
 { Args: { "p_league": string,"p_person": string }; Returns: undefined
                            },
+"cancel_death":
+{ Args: { "p_event": string,"p_reason": string }; Returns: undefined
+                           },
+"change_bonuses":
+{ Args: { "p_bonuses": (string)[],"p_event": string }; Returns: undefined
+                           },
+"change_rules":
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_reason": string }; Returns: undefined
+                           },
 "choose_captain":
 { Args: { "p_league": string,"p_person": string }; Returns: undefined
+                           },
+"claim_notifications":
+{ Args: { "p_secret": string }; Returns: {
+              "author_name": string,"automatic": boolean,"details": Json,"died_on": string,"email": string,"id": string,"kind": string,"league_id": string,"league_name": string,"person_name": string,"reason": string
+            }[]
                            },
 "confirm_death":
 { Args: { "p_bonuses": (string)[],"p_died_on": string,"p_event": string }; Returns: undefined
@@ -311,6 +363,11 @@ isOneToOne: false
 "people_to_check":
 { Args: { "p_secret": string }; Returns: string[]
                            },
+"preview_rules":
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string }; Returns: {
+              "deaths": number,"display_name": string,"place": number,"player_id": string,"points": number
+            }[]
+                           },
 "record_checks":
 { Args: { "p_people": Json,"p_secret": string }; Returns: undefined
                            },
@@ -331,6 +388,9 @@ isOneToOne: false
                            },
 "save_person":
 { Args: { "p_person": Json,"p_secret": string }; Returns: undefined
+                           },
+"settle_notifications":
+{ Args: { "p_refused": (string)[],"p_secret": string,"p_sent": (string)[] }; Returns: undefined
                            },
 "start_league":
 { Args: { "p_league": string }; Returns: undefined

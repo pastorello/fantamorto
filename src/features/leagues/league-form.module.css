@@ -21,3 +21,7 @@
 .bonus button {
   justify-self: start;
 }
+
+.previewName {
+  flex: 1;
+}
