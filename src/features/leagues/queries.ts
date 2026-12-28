@@ -2,16 +2,25 @@ import "server-only";
 import { cache } from "react";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
-import type { Bonus, Rules } from "./rules";
+import type { Bonus, Rules, SavedBonus } from "./rules";
 
 export type Phase = Database["public"]["Enums"]["league_phase"];
-export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean; /** Null se chi guarda non può saperlo. */ namesChosen: number | null };
+export type Player = {
+  id: string;
+  name: string;
+  isAdmin: boolean;
+  ready: boolean;
+  /** Null se chi guarda non può saperlo. */
+  namesChosen: number | null;
+};
 export type League = {
   id: string;
   name: string;
   phase: Phase;
   adminId: string;
-  rules: Rules;
+  /** Il giorno dell’avvio vero. Null prima. */
+  startedOn: string | null;
+  rules: Rules<SavedBonus>;
   players: Player[];
   /** Null se il codice è disattivato, o se chi guarda non amministra la lega. */
   inviteCode: string | null;
@@ -28,7 +37,7 @@ type RulesRow = {
   ends_on: string;
 };
 
-const toRules = (row: RulesRow, bonuses: Bonus[]): Rules => ({
+const toRules = <B extends Bonus>(row: RulesRow, bonuses: B[]): Rules<B> => ({
   namesPerTeam: row.names_per_team,
   fixedPoints: row.fixed_points,
   captainDoubles: row.captain_doubles,
@@ -43,10 +52,12 @@ export async function getMyLeagues() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("leagues")
-    .select("id, name, phase")
+    .select("id, name, phase, death_events (status)")
+    .eq("death_events.status", "proposed")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Lettura delle leghe non riuscita: ${error.code}`);
-  return data;
+  // Le proposte il database le dà solo a chi amministra.
+  return data.map(({ death_events, ...league }) => ({ ...league, pending: death_events.length }));
 }
 
 /** Null se la lega non esiste o chi guarda non ne fa parte: da fuori le due cose sono uguali. */
@@ -57,9 +68,9 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
     supabase
       .from("leagues")
       .select(
-        `id, name, phase, admin_id,
+        `id, name, phase, admin_id, started_on,
         league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, starts_on, ends_on),
-        league_bonuses (name, points),
+        league_bonuses (id, name, points),
         league_invites (code)`,
       )
       .eq("id", id)
@@ -79,6 +90,7 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
     name: row.name,
     phase: row.phase,
     adminId: row.admin_id,
+    startedOn: row.started_on,
     rules: toRules(league_rules[0], league_bonuses),
     players: players.data.map((player) => ({
       id: player.player_id,

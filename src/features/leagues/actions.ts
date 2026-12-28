@@ -64,6 +64,13 @@ export async function openEnrollment(id: string): Promise<FormState> {
   return {};
 }
 
+export async function startLeague(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}/avvia`);
+  const { error } = await (await createClient()).rpc("start_league", { p_league: id });
+  if (error) return { error: explain("Avvio della lega", error) };
+  redirect(`/leghe/${id}`);
+}
+
 export async function disableInvite(id: string): Promise<FormState> {
   await requirePlayer(`/leghe/${id}`);
   const { error } = await (await createClient()).rpc("disable_invite", { p_league: id });

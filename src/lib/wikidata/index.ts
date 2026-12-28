@@ -114,6 +114,20 @@ export async function searchPeople(text: string): Promise<Person[]> {
   return terms ? cachedSearch(terms.toLowerCase()) : [];
 }
 
+/** Rilegge adesso le persone in gioco, al massimo `MAX_ENTITIES`. Null se la voce non risponde più. */
+export async function getPeople(ids: string[]): Promise<Map<string, Person | null>> {
+  const { entities } = await call<{ entities: Record<string, Entity> }>({
+    action: "wbgetentities",
+    ids: ids.join("|"),
+    props: "labels|descriptions|claims",
+    languages: LANGUAGES,
+  });
+  // Una voce unita a un'altra arriva sotto l'identificativo richiesto, che resta il nostro.
+  return new Map(
+    ids.map((id) => [id, entities[id]?.missing === undefined && entities[id] ? readPerson(entities[id]) : null]),
+  );
+}
+
 /** Rilegge adesso una persona. Null se su Wikidata non c'è o non è una persona. */
 export async function getPerson(id: string): Promise<Person | null> {
   const entities = await getEntities([id], "labels|descriptions|claims");

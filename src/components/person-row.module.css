@@ -5,6 +5,7 @@
 }
 
 .row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,4 +40,34 @@
 
 .mourning .detail {
   color: inherit;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* L'area da toccare è tutta la riga. */
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.link:focus-visible {
+  outline: 0;
+}
+
+.row:has(.link:focus-visible) {
+  outline: 3px solid var(--fuoco);
+  outline-offset: -3px;
+}
+
+.mine {
+  background: var(--viola-velo);
+}
+
+.place {
+  width: 20px;
+  text-align: right;
 }

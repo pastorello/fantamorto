@@ -11,10 +11,12 @@ type Props = {
   note?: string;
   /** Da mettere dove compaiono dati dei personaggi. */
   wikidata?: boolean;
+  /** La barra in fondo di una lega avviata. */
+  bar?: ReactNode;
   children: ReactNode;
 };
 
-export function Screen({ title, back, note, wikidata, children }: Props) {
+export function Screen({ title, back, note, wikidata, bar, children }: Props) {
   return (
     <div className={styles.screen}>
       {title && (
@@ -34,6 +36,7 @@ export function Screen({ title, back, note, wikidata, children }: Props) {
           <a href="https://www.wikidata.org/">{it.common.wikidata}</a>
         </footer>
       )}
+      {bar}
     </div>
   );
 }

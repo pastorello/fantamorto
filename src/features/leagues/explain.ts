@@ -13,6 +13,12 @@ const reasons: Record<string, string> = {
   team_full: it.errors.teamFull,
   teams_too_big: it.errors.teamsTooBig,
   names_repeated: it.errors.namesRepeated,
+  end_in_past: it.errors.endInPast,
+  not_running: it.errors.notRunning,
+  already_decided: it.errors.alreadyDecided,
+  already_confirmed: it.errors.alreadyConfirmed,
+  date_missing: it.errors.dateMissing,
+  out_of_season: it.errors.outOfSeason,
 };
 
 /** Traduce il rifiuto del database. Quelli imprevisti finiscono nei log, senza dati personali. */

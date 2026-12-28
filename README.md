@@ -2,7 +2,7 @@
 
 Web app per giocare al fantamorto in leghe private tra amici. Next.js, React e Supabase.
 
-Stato: tappa 3 di 6, le squadre. Si crea una lega, si invitano gli amici e ognuno sceglie i suoi nomi, cercandoli su Wikidata. L'avvio e la classifica arrivano con la prossima tappa.
+Stato: tappa 4 di 6, il gioco. Si crea una lega, ognuno sceglie i suoi nomi, si parte, i decessi si confermano e la classifica si aggiorna. Avvisi via email e correzioni arrivano con la prossima tappa.
 
 ## Avviarla sul proprio computer
 
@@ -45,6 +45,7 @@ Nel progetto Supabase online:
 
 - applica le migrazioni di `supabase/migrations`;
 - crea nel Vault un segreto casuale di almeno 32 caratteri, di nome `app_secret`, e mettilo uguale in `APP_SECRET`: con questo il database riconosce l'app;
+- crea nel Vault anche `app_url`, l'indirizzo pubblico dell'app senza barra finale: ogni ora di giorno il database chiama `/api/lavori/decessi`. Finché manca, il controllo dei decessi non parte;
 - in Authentication, imposta l'indirizzo dell'app e aggiungi `https://<indirizzo>/auth/callback` tra quelli permessi;
 - per ora si entra solo con Google. Per riaccendere il codice via email metti `EMAIL_SIGN_IN=1` e segui i due punti qui sotto;
 - in Authentication > Emails > SMTP Settings collega Brevo (`smtp-relay.brevo.com`, porta 587): nel piano gratuito, senza un SMTP proprio, i modelli delle email non si possono cambiare e i codici arrivano solo a chi fa parte del progetto;

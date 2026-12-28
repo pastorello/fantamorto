@@ -3,7 +3,8 @@ import { addDays, oneYearAfter, parseDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 
 export type Bonus = { name: string; points: number };
-export type Rules = {
+export type SavedBonus = Bonus & { id: string };
+export type Rules<B extends Bonus = Bonus> = {
   namesPerTeam: number;
   /** Null: 100 meno l'età. */
   fixedPoints: number | null;
@@ -11,7 +12,7 @@ export type Rules = {
   repeatedNames: boolean;
   startsOn: string;
   endsOn: string;
-  bonuses: Bonus[];
+  bonuses: B[];
 };
 export type LeagueInput = Rules & { name: string };
 export type LeagueErrors = Partial<Record<"name" | "namesPerTeam" | "fixedPoints" | "startsOn" | "endsOn" | "bonuses", string>>;

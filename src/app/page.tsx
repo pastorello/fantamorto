@@ -67,6 +67,9 @@ async function PlayerHome() {
                   <span className={rows.main}>
                     <span className="nome">{league.name}</span>
                     <span className="dettaglio tenue">{it.phases[league.phase]}</span>
+                    {league.phase === "running" && league.pending > 0 && (
+                      <span className="dettaglio">{it.pending.count(league.pending)}</span>
+                    )}
                   </span>
                   <Icon name="avanti" />
                 </Link>
