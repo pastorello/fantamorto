@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
 import { ButtonLink } from "@/components/button";
 import { PersonRow, PersonRows } from "@/components/person-row";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { requirePlayer } from "@/features/auth/viewer";
+import { hasStarted } from "@/features/leagues/phase";
 import { getLeague } from "@/features/leagues/queries";
 import { chooseCaptain, removePick } from "@/features/teams/actions";
 import { ageOn, worthToday } from "@/features/teams/person";
@@ -21,6 +22,8 @@ export default async function TeamPage({ params }: PageProps<"/leghe/[id]/squadr
   const { id } = await params;
   const viewer = await requirePlayer(`/leghe/${id}/squadra`);
   const league = await getLeague(id);
+  // Chi ha tenuto la pagina aperta mentre la lega partiva ritrova la sua squadra, ormai bloccata.
+  if (league && hasStarted(league.phase)) redirect(`/leghe/${id}/squadre/${viewer.id}`);
   if (league?.phase !== "enrollment") notFound();
 
   const { rules } = league;

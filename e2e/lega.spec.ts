@@ -31,6 +31,7 @@ test("crea la lega cambiando le regole proposte", async ({ page }) => {
   await page.getByRole("button", { name: "Crea la lega" }).click();
   await expect(page.getByText("Scrivi un nome da 2 a 40 caratteri.")).toBeVisible();
   await expect(page.getByText("Scegli da 3 a 20 nomi.")).toBeVisible();
+  await expect(page.getByLabel("Nome della lega")).toBeFocused();
   await expect(page.getByLabel("Vietato")).toBeChecked();
   await expect(page.getByLabel("Quanti punti fissi")).toHaveValue("50");
 
@@ -167,4 +168,34 @@ test("chi esce torna con il suo account e finisce subito nella lega", async ({ p
   await signIn(lucia, email, 2);
   await expect(lucia).toHaveURL(page.url());
   await expect(lucia.getByText("Lucia (tu)")).toBeVisible();
+});
+
+test("a lega partita il vecchio invito riporta chi gioca alle sue leghe", async ({ page, browser }) => {
+  await register(page, "Agnese");
+  await createLeague(page, "La vigna di Renzo");
+  const league = page.url();
+  const code = await openEnrollment(page);
+  await page.getByRole("link", { name: "Vai all’avvio" }).click();
+  await page.getByRole("button", { name: "Avvia adesso" }).click();
+  await expect(page.getByText("Sono ancora tutti vivi")).toBeVisible();
+  await page.goto(`${league}/avvia`);
+  await expect(page).toHaveURL(league);
+
+  await page.goto(`/invito/${code}`);
+  await page.getByRole("link", { name: "Vai alle tue leghe" }).click();
+  await expect(page.getByRole("link", { name: /La vigna di Renzo/ })).toBeVisible();
+
+  const stranger = await newPerson(browser);
+  await stranger.goto(`/invito/${code}`);
+  await expect(stranger.getByText("Questo invito non vale più")).toBeVisible();
+  await expect(stranger.getByRole("link", { name: "Vai alle tue leghe" })).toHaveCount(0);
+});
+
+test("punti e conteggi restano su una riga anche con nomi lunghi", async ({ page }) => {
+  await register(page, "Agnese Mondella detta la buona");
+  await createLeague(page, "La Compagnia dei Promessi Sposi di Lecco");
+  await openEnrollment(page);
+  await page.getByRole("link", { name: "Vai all’avvio" }).click();
+  const count = await page.getByText("0 di 10").boundingBox();
+  expect(count!.height).toBeLessThan(30);
 });

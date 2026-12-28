@@ -1,11 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent } from "react";
-import { Button } from "@/components/button";
 import { Choices } from "@/components/choices";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import stack from "@/components/stack.module.css";
+import { SubmitButton } from "@/components/submit-button";
+import { useForm } from "@/components/use-form";
 import { it } from "@/messages/it";
 import type { LeagueFormState } from "./actions";
 import { BonusFields } from "./bonus-fields";
@@ -21,18 +21,11 @@ type Props = {
 };
 
 export function LeagueForm({ action, name, rules, submit }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, form } = useForm(action, {});
   const text = it.leagueForm;
 
-  // Con `action` React svuoterebbe i campi dopo un errore. Così ciò che si è scritto resta.
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    startTransition(() => formAction(form));
-  }
-
   return (
-    <form action={formAction} onSubmit={send} className={styles.form} noValidate>
+    <form {...form} className={styles.form}>
       <Field
         label={text.name}
         name="name"
@@ -85,9 +78,9 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
       <BonusFields bonuses={rules.bonuses} error={state.errors?.bonuses} />
       <div className={stack.group}>
         <FormMessage error={state.error ?? (state.errors && it.errors.checkForm)} />
-        <Button type="submit" wide disabled={pending}>
-          {pending ? it.common.wait : submit}
-        </Button>
+        <SubmitButton wide pending={pending}>
+          {submit}
+        </SubmitButton>
       </div>
     </form>
   );

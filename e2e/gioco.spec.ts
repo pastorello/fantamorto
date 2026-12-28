@@ -9,8 +9,13 @@ test("dall'avvio al primo decesso confermato, con i punti giusti", async ({ page
   await renzo.getByRole("link", { name: "Squadre" }).click();
   await renzo.getByRole("link", { name: "Agnese" }).click();
   await expect(renzo.getByRole("listitem").filter({ hasText: rodrigo.name })).toContainText("Capitano, vale doppio");
-  await renzo.goto(`${league}/squadra`);
-  await expect(renzo.getByText("Questa pagina è passata a miglior vita")).toBeVisible();
+  // Chi aveva la vecchia pagina aperta ritrova la sua squadra, bloccata.
+  for (const old of ["squadra", "squadra/cerca?q=perpetua"]) {
+    await renzo.goto(`${league}/${old}`);
+    await expect(renzo).toHaveURL(new RegExp(`${league}/squadre/`));
+    await expect(renzo.getByText(tramaglino.name)).toBeVisible();
+    await expect(renzo.getByRole("button")).toHaveCount(0);
+  }
   await renzo.goto(`${league}/regole`);
   await expect(renzo.getByText("100 meno l’età")).toBeVisible();
   await expect(renzo.getByRole("link", { name: "Segnala un decesso" })).toHaveCount(0);
@@ -75,16 +80,34 @@ test("una proposta falsa si respinge, una senza giorno chiede la data", async ({
 
   const card = page.getByRole("region", { name: borromeo.name });
   await expect(card).toContainText("Wikidata non dice il giorno.");
+  await card.getByLabel("Compleanno").check();
   await card.getByRole("button", { name: "Conferma" }).click();
   await expect(card.getByText("Scrivi il giorno del decesso.")).toBeVisible();
+  // L'errore non cancella ciò che si è scelto e il fuoco resta sul bottone.
+  await expect(card.getByLabel("Compleanno")).toBeChecked();
+  await expect(card.getByRole("button", { name: "Conferma" })).toBeFocused();
+  await card.getByLabel("Giorno del decesso").fill("2099-01-01");
+  await card.getByRole("button", { name: "Conferma" }).click();
+  await expect(card.getByText("Il giorno deve cadere tra l’avvio e la fine della lega")).toBeVisible();
   await card.getByLabel("Giorno del decesso").fill(today);
   await card.getByRole("button", { name: "Conferma" }).click();
-  await expect(page.getByText(`Renzo, +${100 - age}`)).toBeVisible();
+  await expect(page.getByText(`Renzo, +${100 - age + 5}`)).toBeVisible();
 
   // Il giorno dopo la proposta respinta non torna.
   await runDailyCheck(nibbio);
   await page.goto(league);
   await expect(page.getByText("Decesso da confermare")).toHaveCount(0);
+});
+
+test("un giorno sbagliato non impedisce di respingere", async ({ page, browser }) => {
+  const { league, borromeo } = await startedLeague(page, browser);
+  await wikidata({ id: borromeo.id, died: today.slice(0, 4) });
+  await runDailyCheck(borromeo);
+  await page.goto(league);
+  const card = page.getByRole("region", { name: borromeo.name });
+  await card.getByLabel("Giorno del decesso").fill("2099-01-01");
+  await card.getByRole("button", { name: "Non è vero" }).click();
+  await expect(card).toHaveCount(0);
 });
 
 for (const job of ["decessi", "avvisi"]) {

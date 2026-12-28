@@ -28,3 +28,13 @@
 .buttons button {
   padding-inline: var(--passo-2);
 }
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--passo-3);
+}
+
+.heading img {
+  flex: none;
+}

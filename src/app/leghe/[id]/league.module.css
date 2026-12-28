@@ -4,7 +4,12 @@
   overflow-wrap: anywhere;
 }
 
-.phase {
+.status {
+  display: flex;
+  gap: var(--passo-1);
+}
+
+.ready {
   color: var(--cipresso);
 }
 

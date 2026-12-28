@@ -28,6 +28,7 @@ L'app risponde su http://localhost:3000. Le email non partono davvero: i codici 
 | `npm run test:db` | Test del database e dei permessi |
 | `npm run test:e2e` | Percorsi completi nel browser, dopo `npm run build` |
 | `npm run tokens` | Aggiorna colori e misure da `design/tokens.json` |
+| `npm run icons` | Rifà le icone dell'app dal cornetto in `src/components/illustrations/` |
 | `npm run db:types` | Aggiorna i tipi dopo una migrazione |
 
 ## Metterla online

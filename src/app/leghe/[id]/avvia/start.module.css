@@ -4,3 +4,7 @@
   padding-left: var(--passo-4);
   list-style: square;
 }
+
+.count {
+  flex: none;
+}

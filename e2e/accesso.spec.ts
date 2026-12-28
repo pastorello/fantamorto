@@ -88,6 +88,20 @@ test("la sessione non è leggibile dagli script", async ({ page, context }) => {
   expect(session.every((c) => c.httpOnly && c.secure)).toBe(true);
 });
 
+test("l'app ha nome e icona per la schermata del telefono", async ({ page, request }) => {
+  await page.goto("/");
+  const link = page.locator('link[rel="manifest"]');
+  const manifest = await (await request.get((await link.getAttribute("href"))!)).json();
+  expect(manifest.name).toBe("Fantamorto");
+  const apple = (await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"))!;
+  const mark = (await page.locator("main img").first().getAttribute("src"))!;
+  for (const src of [apple, mark, ...manifest.icons.map((icon: { src: string }) => icon.src)]) {
+    const response = await request.get(src);
+    expect(response.status(), src).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/");
+  }
+});
+
 test("i titoli usano il carattere del design system", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^titoli/);

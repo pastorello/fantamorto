@@ -40,6 +40,13 @@ test("due giocatori completano la squadra e chi amministra vede solo quanti nomi
   await find(page, "peste");
   await expect(page.getByText("Wikidata in questo momento non risponde.")).toBeVisible();
 
+  // Prima i cognomi interi. Chi ne scrive solo l'inizio trova tutti.
+  await find(page, "sfrondati");
+  await expect(page.getByRole("button", { name: /^Aggiungi / })).toHaveCount(5);
+  await expect(page.getByText("Egidia Sfrondatini")).toHaveCount(0);
+  await find(page, "egidia sfron");
+  await expect(page.getByText("Egidia Sfrondatini")).toBeVisible();
+
   // Chi è morto, minorenne o senza giorno di nascita si vede ma non si sceglie.
   await find(page, "abbondio");
   await expect(page.getByRole("button", { name: /^Aggiungi / })).toHaveCount(1);

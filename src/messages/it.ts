@@ -313,7 +313,7 @@ export const it = {
     dateLabel: "Giorno del decesso",
     reject: "Non è vero",
     confirm: "Conferma",
-    after: "Dopo la conferma i punti si aggiornano per tutti.",
+    after: "Dopo la conferma i punti si aggiornano per tutti. Puoi sempre correggere.",
     count: (n: number) => (n === 1 ? "1 decesso da confermare" : `${n} decessi da confermare`),
   },
   report: {
@@ -383,7 +383,8 @@ export const it = {
     from: (admin: string) => `${admin} ti invita nella lega`,
     accept: "Entra nella lega",
     goneTitle: "Questo invito non vale più",
-    goneText: "Il codice è sbagliato o disattivato, oppure la lega è già partita. Chiedine uno nuovo a chi ti ha invitato.",
+    goneText: "Il codice è sbagliato o disattivato, oppure la lega è già partita. Se sei già dentro, la trovi nelle tue leghe. Altrimenti chiedi un codice nuovo a chi ti ha invitato.",
+    yourLeagues: "Vai alle tue leghe",
     code: "Codice della lega",
     share: "Manda l’invito",
     copy: "Copia l’invito",

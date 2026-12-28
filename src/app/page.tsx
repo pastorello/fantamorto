@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { Logo } from "@/components/logo";
 import rows from "@/components/rows.module.css";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
@@ -19,6 +20,7 @@ function Welcome() {
   return (
     <Screen>
       <div className={styles.intro}>
+        <Logo />
         <h1 className="titolone">{it.app.name}</h1>
         <p>{it.home.lead}</p>
       </div>
