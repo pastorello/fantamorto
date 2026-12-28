@@ -9,7 +9,8 @@ async function find(page: Page, text: string) {
 async function add(page: Page, text: string, name = text) {
   await find(page, text);
   await page.getByRole("button", { name: `Aggiungi ${name}`, exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Già nella tua squadra");
+  const row = page.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+  await expect(row).toContainText("Già nella tua squadra");
 }
 
 async function createWithRules(page: Page, name: string, change: () => Promise<void>) {
