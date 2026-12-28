@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { it } from "@/messages/it";
 import type { Bonus, Rules, SavedBonus } from "./rules";
 
 export type Phase = Database["public"]["Enums"]["league_phase"];
@@ -9,6 +10,8 @@ export type Player = {
   id: string;
   name: string;
   isAdmin: boolean;
+  /** È uscito a lega avviata: resta in classifica, senza nome. */
+  hasLeft: boolean;
   ready: boolean;
   /** Null se chi guarda non può saperlo. */
   namesChosen: number | null;
@@ -60,6 +63,27 @@ export async function getMyLeagues() {
   return data.map(({ death_events, ...league }) => ({ ...league, pending: death_events.length }));
 }
 
+/** Le leghe che questa persona amministra e in cui gioca ancora qualcun altro. */
+export async function getLeaguesToHandOver(playerId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("leagues")
+    .select("id, name, phase, memberships!memberships_league_id_fkey!inner (player_id)")
+    .eq("admin_id", playerId)
+    .neq("memberships.player_id", playerId)
+    .is("memberships.left_at", null);
+  if (error) throw new Error(`Lettura delle leghe amministrate non riuscita: ${error.code}`);
+  return data;
+}
+
+/** Le leghe ripetute da chi amministrava, che aspettano chi guarda. */
+export async function getRepeatedLeagues() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("repeated_leagues");
+  if (error) throw new Error(`Lettura delle leghe ripetute non riuscita: ${error.code}`);
+  return data.map((row) => ({ name: row.league_name, admin: row.admin_name, code: row.code }));
+}
+
 /** Null se la lega non esiste o chi guarda non ne fa parte: da fuori le due cose sono uguali. */
 export const getLeague = cache(async (id: string): Promise<League | null> => {
   if (!UUID.test(id)) return null;
@@ -94,7 +118,8 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
     rules: toRules(league_rules[0], league_bonuses),
     players: players.data.map((player) => ({
       id: player.player_id,
-      name: player.display_name,
+      name: player.display_name ?? it.league.gone,
+      hasLeft: player.display_name === null,
       isAdmin: player.is_admin,
       ready: player.ready,
       namesChosen: player.names_chosen,

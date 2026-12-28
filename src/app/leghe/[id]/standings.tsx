@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/action-button";
 import { LeagueBar } from "@/components/league-bar";
 import { PersonRow, PersonRows } from "@/components/person-row";
 import { PlayerRow } from "@/components/player-row";
@@ -6,11 +7,14 @@ import stack from "@/components/stack.module.css";
 import { daysLeft } from "@/features/deaths/deadline";
 import { PendingDeath } from "@/features/deaths/pending-death";
 import { getDeaths, getPoints, getStandings, type Death } from "@/features/deaths/queries";
+import { repeatLeague } from "@/features/leagues/actions";
+import { lastDecisionDay } from "@/features/leagues/phase";
 import type { League } from "@/features/leagues/queries";
 import { ageOn } from "@/features/teams/person";
 import { getAllPicks } from "@/features/teams/queries";
 import { formatDate, formatList, todayInRome } from "@/lib/dates";
 import { it } from "@/messages/it";
+import { Podium } from "./podium";
 
 /** La pagina di una lega avviata. */
 export async function Standings({ league, viewerId }: { league: League; viewerId: string }) {
@@ -26,9 +30,33 @@ export async function Standings({ league, viewerId }: { league: League; viewerId
     .filter(({ id }) => points.some((one) => one.playerId === id && one.eventId === last?.id))
     .map(({ name }) => name);
 
+  const { endsOn } = league.rules;
+  const isFinished = league.phase === "finished";
+  const hasEnded = isFinished || todayInRome() > endsOn;
+
   return (
     <Screen title={league.name} back="/" wikidata bar={<LeagueBar leagueId={league.id} current="standings" />}>
       {pending.length > 0 && <Pending league={league} deaths={pending} />}
+      {hasEnded && (
+        <Podium
+          title={isFinished ? it.standings.podium : it.standings.podiumSoon}
+          note={
+            isFinished
+              ? it.standings.finished(formatDate(endsOn))
+              : it.standings.ended(formatDate(endsOn), formatDate(lastDecisionDay(endsOn)))
+          }
+          players={standings}
+        />
+      )}
+      {isFinished && isAdmin && (
+        <section className={stack.group}>
+          <h2 className="titoletto">{it.standings.repeatTitle}</h2>
+          <p>{it.standings.repeatText}</p>
+          <ActionButton action={repeatLeague.bind(null, league.id)} wide>
+            {it.standings.repeat}
+          </ActionButton>
+        </section>
+      )}
       <section className={stack.group}>
         <h2 className="titoletto">{it.standings.title}</h2>
         <PersonRows ordered>
@@ -45,7 +73,7 @@ export async function Standings({ league, viewerId }: { league: League; viewerId
             />
           ))}
         </PersonRows>
-        <p className="tenue">{it.league.until(formatDate(league.rules.endsOn))}</p>
+        {!hasEnded && <p className="tenue">{it.league.until(formatDate(endsOn))}</p>}
       </section>
       {last ? (
         <section className={stack.group}>

@@ -1,0 +1,19 @@
+.podium li {
+  display: flex;
+  align-items: center;
+  gap: var(--passo-3);
+  padding: var(--passo-3) var(--passo-4);
+}
+
+.podium .first {
+  padding-block: var(--passo-4);
+  border: var(--linea-tratto) solid var(--viola);
+  background: var(--viola-velo);
+}
+
+.texts {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

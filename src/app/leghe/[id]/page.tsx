@@ -66,6 +66,9 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
           </ButtonLink>
         )}
       </section>
+      <ButtonLink href={`/leghe/${id}/esci`} variant="text">
+        {it.league.leave}
+      </ButtonLink>
     </Screen>
   );
 }

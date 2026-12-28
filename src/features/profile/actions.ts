@@ -4,6 +4,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { getViewer, requirePlayer } from "@/features/auth/viewer";
+import { explain } from "@/features/leagues/explain";
 import { destinationAfterSignIn } from "@/features/leagues/pending-invite";
 import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
@@ -53,4 +54,14 @@ export async function setNotifications(on: boolean): Promise<FormState> {
   }
   refresh();
   return {};
+}
+
+export async function deleteAccount(): Promise<FormState> {
+  await requirePlayer("/profilo/cancella");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_account");
+  if (error) return { error: explain("Cancellazione dell'account", error) };
+  // L'account non c'è più: qui si tolgono solo i cookie.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/");
 }

@@ -38,7 +38,7 @@ export default async function RulesPage({ params }: PageProps<"/leghe/[id]/regol
 
 /** A lega avviata le regole le leggono tutti. */
 function Rules({ league, isAdmin }: { league: League; isAdmin: boolean }) {
-  const others = league.players.filter((player) => !player.isAdmin);
+  const others = league.players.filter((player) => !player.isAdmin && !player.hasLeft);
   return (
     <Screen title={it.league.rules} back={`/leghe/${league.id}`} bar={<LeagueBar leagueId={league.id} current="rules" />}>
       <RulesList rules={{ ...league.rules, startsOn: league.startedOn ?? league.rules.startsOn }} />
@@ -76,6 +76,9 @@ function Rules({ league, isAdmin }: { league: League; isAdmin: boolean }) {
           </ul>
         </section>
       )}
+      <ButtonLink href={`/leghe/${league.id}/esci`} variant="text">
+        {it.league.leave}
+      </ButtonLink>
     </Screen>
   );
 }

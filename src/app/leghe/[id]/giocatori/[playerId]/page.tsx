@@ -16,7 +16,7 @@ export default async function PlayerPage({ params }: PageProps<"/leghe/[id]/gioc
   const viewer = await requirePlayer(`/leghe/${id}/giocatori/${playerId}`);
   const league = await getLeague(id);
   const player = league?.players.find((one) => one.id === playerId);
-  if (!league || !player || league.adminId !== viewer.id || player.isAdmin) notFound();
+  if (!league || !player || league.adminId !== viewer.id || player.isAdmin || player.hasLeft) notFound();
 
   return (
     <Screen title={it.player.title} back={hasStarted(league.phase) ? `/leghe/${id}/regole` : `/leghe/${id}`}>

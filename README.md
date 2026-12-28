@@ -2,7 +2,7 @@
 
 Web app per giocare al fantamorto in leghe private tra amici. Next.js, React e Supabase.
 
-Stato: tappa 5 di 6, la fiducia. Si crea una lega, ognuno sceglie i suoi nomi, si parte, i decessi si confermano e la classifica si aggiorna. Chi amministra può correggere, e tutti leggono cosa è cambiato e perché. Podio e chiusura arrivano con la prossima tappa.
+Stato: tappa 6 di 6, la chiusura. Una lega si gioca per intero, dalla creazione al podio, e si ripete con lo stesso gruppo. Manca la copia settimanale del database, da decidere dove tenerla.
 
 ## Avviarla sul proprio computer
 

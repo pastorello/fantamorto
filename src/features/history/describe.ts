@@ -66,6 +66,8 @@ function sentence(kind: string, automatic: boolean, who: string, person: string)
       return it.history.withdrawn(person);
     case "bonuses":
       return it.history.bonuses(who, person);
+    case "finished":
+      return it.history.finished;
     case "rules":
       return it.history.rules(who);
     default:
