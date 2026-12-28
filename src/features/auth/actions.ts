@@ -7,6 +7,7 @@ import type { FormState } from "@/components/form-state";
 import { safePath, withNext } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
+import { emailSignInEnabled } from "./email-sign-in";
 import { forgetPendingEmail, getPendingEmail, rememberPendingEmail } from "./pending-email";
 import { parseCode, parseEmail } from "./validation";
 
@@ -20,6 +21,7 @@ function sendError(error: AuthError): string {
 }
 
 async function sendCode(email: string): Promise<string | null> {
+  if (!emailSignInEnabled()) return it.errors.generic;
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({ email });
   return error ? sendError(error) : null;
@@ -45,6 +47,7 @@ export async function resendCode(): Promise<FormState> {
 }
 
 export async function verifyCode(_: FormState, form: FormData): Promise<FormState> {
+  if (!emailSignInEnabled()) return { error: it.errors.generic };
   const token = parseCode(form.get("code"));
   if (!token) return { error: it.errors.codeFormat };
   const email = await getPendingEmail();

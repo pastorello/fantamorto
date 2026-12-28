@@ -7,6 +7,7 @@ import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
 import { signInWithGoogle } from "@/features/auth/actions";
 import { EmailForm } from "@/features/auth/email-form";
+import { emailSignInEnabled } from "@/features/auth/email-sign-in";
 import { isEmbeddedBrowser } from "@/features/auth/embedded-browser";
 import { getViewer } from "@/features/auth/viewer";
 import { safePath } from "@/lib/safe-path";
@@ -19,15 +20,16 @@ export default async function SignInPage({ searchParams }: PageProps<"/accedi">)
   const next = safePath(params.next);
   if (await getViewer()) redirect(next);
   const embedded = isEmbeddedBrowser((await headers()).get("user-agent") ?? "");
+  const withEmail = emailSignInEnabled();
 
   return (
     <Screen title={it.signIn.title} back="/">
-      <p>{it.signIn.lead}</p>
-      <EmailForm next={next} />
+      <p>{withEmail ? it.signIn.lead : it.signIn.leadGoogle}</p>
+      {withEmail && <EmailForm next={next} />}
       <form action={signInWithGoogle} className={stack.group}>
-        <p className="tenue">{it.signIn.or}</p>
+        {withEmail && <p className="tenue">{it.signIn.or}</p>}
         <input type="hidden" name="next" value={next} />
-        <SubmitButton variant="secondary" wide>
+        <SubmitButton variant={withEmail ? "secondary" : "primary"} wide>
           {it.signIn.google}
         </SubmitButton>
         {embedded && <p className="dettaglio tenue">{it.signIn.embeddedHint}</p>}

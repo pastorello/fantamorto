@@ -25,13 +25,14 @@ export const it = {
   signIn: {
     title: "Entra",
     lead: "Ti mandiamo un codice via email. Non serve una password.",
+    leadGoogle: "Usa il tuo account Google. Non serve un’altra password.",
     email: "La tua email",
     emailExample: "nome@esempio.it",
     sendCode: "Mandami il codice",
     or: "Oppure",
     google: "Continua con Google",
     embeddedHint:
-      "Se Google rifiuta l’accesso da questa chat, usa il codice via email oppure apri la pagina in Safari o Chrome.",
+      "Se Google rifiuta l’accesso da questa chat, apri la pagina in Safari o Chrome.",
   },
   code: {
     title: "Scrivi il codice",
@@ -76,7 +77,7 @@ export const it = {
     codeFormat: "Il codice ha 6 cifre. Copialo dall’email.",
     codeWrong: "Il codice è sbagliato o scaduto. Controllalo o chiedine un altro.",
     codeEmailMissing: "È passato troppo tempo. Scrivi di nuovo la tua email.",
-    google: "L’accesso con Google non è riuscito. Riprova o usa il codice via email.",
+    google: "L’accesso con Google non è riuscito. Riprova.",
     nameLength: "Scrivi un nome da 2 a 30 caratteri.",
     generic: "Non ha funzionato. Riprova tra poco.",
   },

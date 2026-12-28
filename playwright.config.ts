@@ -20,9 +20,19 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, colorScheme: "dark" },
     },
   ],
-  webServer: {
-    command: "npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      // I test entrano con il codice via email, che online è spento.
+      command: "npm run start",
+      url: "http://localhost:3000",
+      env: { EMAIL_SIGN_IN: "1" },
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run start -- --port 3001",
+      url: "http://localhost:3001",
+      env: { EMAIL_SIGN_IN: "" },
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

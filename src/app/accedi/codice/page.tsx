@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Screen } from "@/components/screen";
 import { CodeForm } from "@/features/auth/code-form";
+import { emailSignInEnabled } from "@/features/auth/email-sign-in";
 import { getPendingEmail } from "@/features/auth/pending-email";
 import { safePath, withNext } from "@/lib/safe-path";
 import { it } from "@/messages/it";
@@ -13,7 +14,7 @@ export default async function CodePage({ searchParams }: PageProps<"/accedi/codi
   const next = safePath((await searchParams).next);
   const signIn = withNext("/accedi", next);
   const email = await getPendingEmail();
-  if (!email) redirect(signIn);
+  if (!email || !emailSignInEnabled()) redirect(signIn);
 
   return (
     <Screen title={it.code.title} back={signIn}>
