@@ -42,11 +42,21 @@ function Rules({ league, isAdmin }: { league: League; isAdmin: boolean }) {
   return (
     <Screen title={it.league.rules} back={`/leghe/${league.id}`} bar={<LeagueBar leagueId={league.id} current="rules" />}>
       <RulesList rules={{ ...league.rules, startsOn: league.startedOn ?? league.rules.startsOn }} />
-      {isAdmin && league.phase === "running" && (
-        <ButtonLink href={`/leghe/${league.id}/segnala`} variant="secondary" wide>
-          {it.report.title}
+      <div className={stack.group}>
+        <ButtonLink href={`/leghe/${league.id}/storia`} variant="secondary" wide>
+          {it.history.title}
         </ButtonLink>
-      )}
+        {isAdmin && league.phase === "running" && (
+          <>
+            <ButtonLink href={`/leghe/${league.id}/segnala`} variant="secondary" wide>
+              {it.report.title}
+            </ButtonLink>
+            <ButtonLink href={`/leghe/${league.id}/regole/cambia`} variant="secondary" wide>
+              {it.change.title}
+            </ButtonLink>
+          </>
+        )}
+      </div>
       {isAdmin && others.length > 0 && (
         <section className={stack.group}>
           <h2 className="titoletto">{it.player.transferTitle}</h2>

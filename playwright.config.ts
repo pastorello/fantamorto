@@ -5,6 +5,9 @@ const local = {
   APP_URL: "http://localhost:3000",
   APP_SECRET: "segreto-finto-solo-per-le-prove-in-locale",
   WIKIDATA_API: "http://localhost:3002/w/api.php",
+  BREVO_API: "http://localhost:3002/email",
+  BREVO_API_KEY: "chiave-finta",
+  EMAIL_FROM: "fantamorto@example.com",
 };
 
 // Serve Supabase in locale (npx supabase start) e la build pronta (npm run build).
@@ -29,7 +32,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node e2e/wikidata.mjs",
+      command: "node e2e/fakes.mjs",
       url: "http://localhost:3002",
       reuseExistingServer: !process.env.CI,
     },

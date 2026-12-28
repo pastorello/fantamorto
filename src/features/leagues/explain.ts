@@ -17,6 +17,8 @@ const reasons: Record<string, string> = {
   not_running: it.errors.notRunning,
   already_decided: it.errors.alreadyDecided,
   already_confirmed: it.errors.alreadyConfirmed,
+  nothing_changed: it.errors.nothingChanged,
+  reason_missing: it.errors.reason,
   date_missing: it.errors.dateMissing,
   out_of_season: it.errors.outOfSeason,
 };

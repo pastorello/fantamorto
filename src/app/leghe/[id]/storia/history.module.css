@@ -1,0 +1,9 @@
+.list {
+  border-bottom: var(--linea-filo) solid var(--filo);
+}
+
+.entry {
+  padding: var(--passo-4) 0;
+  border-top: var(--linea-filo) solid var(--filo);
+  overflow-wrap: anywhere;
+}

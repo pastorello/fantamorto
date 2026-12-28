@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Choices } from "@/components/choices";
 import { Field } from "@/components/field";
@@ -8,8 +8,10 @@ import { FormMessage } from "@/components/form-message";
 import stack from "@/components/stack.module.css";
 import { it } from "@/messages/it";
 import type { LeagueFormState } from "./actions";
+import { BonusFields } from "./bonus-fields";
 import styles from "./league-form.module.css";
-import { MAX_BONUSES, type Rules } from "./rules";
+import type { Rules } from "./rules";
+import { ScoringFields } from "./scoring-fields";
 
 type Props = {
   action: (state: LeagueFormState, form: FormData) => Promise<LeagueFormState>;
@@ -20,9 +22,6 @@ type Props = {
 
 export function LeagueForm({ action, name, rules, submit }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
-  const [scoring, setScoring] = useState(rules.fixedPoints === null ? "age" : "fixed");
-  const [rows, setRows] = useState(rules.bonuses.map((bonus, id) => ({ id, ...bonus })));
-  const [nextId, setNextId] = useState(rows.length);
   const text = it.leagueForm;
 
   // Con `action` React svuoterebbe i campi dopo un errore. Così ciò che si è scritto resta.
@@ -30,11 +29,6 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     startTransition(() => formAction(form));
-  }
-
-  function addRow() {
-    setRows([...rows, { id: nextId, name: "", points: 0 }]);
-    setNextId(nextId + 1);
   }
 
   return (
@@ -64,32 +58,7 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
           error={state.errors?.namesPerTeam}
           required
         />
-        <Choices
-          legend={text.scoring}
-          name="scoring"
-          options={text.scoringOptions}
-          defaultValue={scoring}
-          onChange={setScoring}
-        />
-        {scoring === "fixed" && (
-          <Field
-            label={text.fixedPoints}
-            name="fixedPoints"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={1000}
-            defaultValue={rules.fixedPoints ?? undefined}
-            error={state.errors?.fixedPoints}
-            required
-          />
-        )}
-        <Choices
-          legend={text.captain}
-          name="captain"
-          options={text.captainOptions}
-          defaultValue={rules.captainDoubles ? "double" : "none"}
-        />
+        <ScoringFields rules={rules} error={state.errors?.fixedPoints} />
         <Choices
           legend={text.repeated}
           name="repeated"
@@ -113,47 +82,7 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
           required
         />
       </section>
-      <section className={stack.form}>
-        <div className={stack.group}>
-          <h2 className="titoletto">{text.bonuses}</h2>
-          <p className="tenue">{text.bonusesHint}</p>
-        </div>
-        {rows.map((row, i) => (
-          <fieldset key={row.id} className={styles.bonus}>
-            <legend className="dettaglio tenue">{text.bonusNumber(i + 1)}</legend>
-            <Field
-              label={text.bonusName}
-              name="bonusName"
-              defaultValue={row.name}
-              placeholder={text.bonusExample}
-              autoComplete="off"
-            />
-            <Field
-              label={text.bonusPoints}
-              name="bonusPoints"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={1000}
-              defaultValue={row.points || undefined}
-            />
-            <Button
-              type="button"
-              variant="text"
-              aria-label={text.removeBonusNumber(i + 1)}
-              onClick={() => setRows(rows.filter(({ id }) => id !== row.id))}
-            >
-              {text.removeBonus}
-            </Button>
-          </fieldset>
-        ))}
-        <FormMessage error={state.errors?.bonuses} />
-        {rows.length < MAX_BONUSES && (
-          <Button type="button" variant="secondary" wide onClick={addRow}>
-            {text.addBonus}
-          </Button>
-        )}
-      </section>
+      <BonusFields bonuses={rules.bonuses} error={state.errors?.bonuses} />
       <div className={stack.group}>
         <FormMessage error={state.error ?? (state.errors && it.errors.checkForm)} />
         <Button type="submit" wide disabled={pending}>

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { formatInviteCode, parseInviteCode } from "./invite-code";
-import { parseLeague, proposedRules } from "./rules";
+import { parseLeague, parseRuleChange, proposedRules } from "./rules";
 
 const TODAY = "2026-12-28";
 const VALID: [string, string][] = [
@@ -69,4 +69,20 @@ test("il codice si può scrivere come capita", () => {
 
 test.each(["", "K7QM-4TX", "K7QM-4TXPP", "K7QM-4TX0", "K7QM-4TXI", null])("rifiuta il codice %j", (typed) => {
   expect(parseInviteCode(typed)).toBeNull();
+});
+
+test("a lega avviata i bonus tengono il loro identificativo e il resto non si legge", () => {
+  const data = form({ namesPerTeam: "3", repeated: "forbidden" }, [
+    ["bonusId", "b1"], ["bonusName", "Compleanno"], ["bonusPoints", "5"],
+    ["bonusId", ""], ["bonusName", "In diretta"], ["bonusPoints", "9"],
+  ]);
+  expect(parseRuleChange(data)).toEqual({
+    change: {
+      fixedPoints: null, captainDoubles: true, endsOn: "2028-01-04",
+      bonuses: [
+        { id: "b1", name: "Compleanno", points: 5 },
+        { id: null, name: "In diretta", points: 9 },
+      ],
+    },
+  });
 });
