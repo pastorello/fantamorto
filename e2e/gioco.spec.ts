@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { age, runDailyCheck, startedLeague, today, wikidata } from "./game";
 
 test("dall'avvio al primo decesso confermato, con i punti giusti", async ({ page, browser }) => {
-  const { league, renzo, rodrigo, ferrante } = await startedLeague(page, browser);
+  const { league, renzo, rodrigo, tramaglino } = await startedLeague(page, browser);
 
   // Le squadre si vedono tutte e non si cambiano più.
   await renzo.goto(league);
@@ -51,7 +51,7 @@ test("dall'avvio al primo decesso confermato, con i punti giusti", async ({ page
 
   // Una segnalazione a mano: serve una fonte, e la classifica si ribalta.
   await page.goto(`${league}/segnala`);
-  await page.getByLabel("Chi è morto").selectOption({ label: ferrante.name });
+  await page.getByLabel("Chi è morto").selectOption({ label: tramaglino.name });
   await page.getByLabel("Giorno del decesso").fill(today);
   await page.getByLabel("Link a una fonte").fill("non è un link");
   await page.getByRole("button", { name: "Segnala e conferma" }).click();
@@ -65,15 +65,15 @@ test("dall'avvio al primo decesso confermato, con i punti giusti", async ({ page
 });
 
 test("una proposta falsa si respinge, una senza giorno chiede la data", async ({ page, browser }) => {
-  const { league, griso, perpetua } = await startedLeague(page, browser);
-  await wikidata({ id: griso.id, died: today });
-  await wikidata({ id: perpetua.id, died: today.slice(0, 4) });
-  await runDailyCheck(griso, perpetua);
+  const { league, nibbio, borromeo } = await startedLeague(page, browser);
+  await wikidata({ id: nibbio.id, died: today });
+  await wikidata({ id: borromeo.id, died: today.slice(0, 4) });
+  await runDailyCheck(nibbio, borromeo);
   await page.goto(league);
-  await page.getByRole("region", { name: griso.name }).getByRole("button", { name: "Non è vero" }).click();
-  await expect(page.getByRole("region", { name: griso.name })).toHaveCount(0);
+  await page.getByRole("region", { name: nibbio.name }).getByRole("button", { name: "Non è vero" }).click();
+  await expect(page.getByRole("region", { name: nibbio.name })).toHaveCount(0);
 
-  const card = page.getByRole("region", { name: perpetua.name });
+  const card = page.getByRole("region", { name: borromeo.name });
   await expect(card).toContainText("Wikidata non dice il giorno.");
   await card.getByRole("button", { name: "Conferma" }).click();
   await expect(card.getByText("Scrivi il giorno del decesso.")).toBeVisible();
@@ -82,7 +82,7 @@ test("una proposta falsa si respinge, una senza giorno chiede la data", async ({
   await expect(page.getByText(`Renzo, +${100 - age}`)).toBeVisible();
 
   // Il giorno dopo la proposta respinta non torna.
-  await runDailyCheck(griso);
+  await runDailyCheck(nibbio);
   await page.goto(league);
   await expect(page.getByText("Decesso da confermare")).toHaveCount(0);
 });

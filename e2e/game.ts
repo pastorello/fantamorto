@@ -14,7 +14,7 @@ export async function wikidata(person: Partial<Person> & { died?: string }): Pro
   return (await fetch("http://localhost:3002/persone", { method: "POST", body })).json();
 }
 
-/** Un nome che nessun altro test usa: le persone sono in comune tra le leghe. */
+/** Un nome che nessun altro test usa: le persone sono in comune tra le leghe e le ricerche. */
 export const unique = (name: string) => `${name} ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
 
 /** Fa passare un giorno per queste persone, poi esegue il controllo come lo chiede il database. */
@@ -50,8 +50,8 @@ async function pick(page: Page, league: string, people: Person[], captain: Perso
 
 /** Una lega avviata: Agnese con due nomi, Renzo con tre. Hanno in comune il primo. */
 export async function startedLeague(page: Page, browser: Browser) {
-  const [rodrigo, griso, ferrante, perpetua] = await Promise.all(
-    ["Don Rodrigo", "Il Griso", "Don Ferrante", "Perpetua"].map((name) => wikidata({ name: unique(name) })),
+  const [rodrigo, nibbio, tramaglino, borromeo] = await Promise.all(
+    ["Don Rodrigo", "Il Nibbio", "Lorenzo Tramaglino", "Federigo Borromeo"].map((name) => wikidata({ name: unique(name) })),
   );
   const agneseEmail = await register(page, "Agnese");
   await createLeague(page, "Quelli di Olate");
@@ -64,7 +64,7 @@ export async function startedLeague(page: Page, browser: Browser) {
   await expect(page.getByText("In preparazione")).toBeVisible();
   const league = page.url();
   const code = await openEnrollment(page);
-  await pick(page, league, [rodrigo, griso], rodrigo);
+  await pick(page, league, [rodrigo, nibbio], rodrigo);
 
   const renzo = await (await browser.newContext()).newPage();
   const renzoEmail = await register(renzo, "Renzo");
@@ -73,7 +73,7 @@ export async function startedLeague(page: Page, browser: Browser) {
   await expect(renzo).toHaveURL(league);
   await renzo.goto(`${league}/avvia`);
   await expect(renzo.getByText("Questa pagina è passata a miglior vita")).toBeVisible();
-  await pick(renzo, league, [rodrigo, ferrante, perpetua], ferrante);
+  await pick(renzo, league, [rodrigo, tramaglino, borromeo], tramaglino);
 
   await page.goto(league);
   await page.getByRole("link", { name: "Vai all’avvio" }).click();
@@ -81,5 +81,5 @@ export async function startedLeague(page: Page, browser: Browser) {
   await expect(page.getByText("Renzo")).toHaveCount(0);
   await page.getByRole("button", { name: "Avvia adesso" }).click();
   await expect(page.getByText("Sono ancora tutti vivi")).toBeVisible();
-  return { league, renzo, agneseEmail, renzoEmail, rodrigo, griso, ferrante, perpetua };
+  return { league, renzo, agneseEmail, renzoEmail, rodrigo, nibbio, tramaglino, borromeo };
 }
