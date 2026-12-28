@@ -56,3 +56,21 @@
 .text:disabled {
   color: var(--inchiostro-tenue);
 }
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--passo-12);
+  height: var(--passo-12);
+  margin-right: calc(var(--passo-3) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--angolo-smusso);
+  background: none;
+  color: var(--viola);
+  cursor: pointer;
+}
+
+.icon:disabled {
+  color: var(--inchiostro-tenue);
+}

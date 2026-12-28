@@ -9,7 +9,7 @@ export function SubmitButton({ children, ...props }: ComponentProps<typeof Butto
   const { pending } = useFormStatus();
   return (
     <Button {...props} type="submit" disabled={pending}>
-      {pending ? it.common.wait : children}
+      {pending && props.variant !== "icon" ? it.common.wait : children}
     </Button>
   );
 }

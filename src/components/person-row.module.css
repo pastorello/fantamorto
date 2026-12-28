@@ -1,0 +1,42 @@
+.rows {
+  margin: 0 calc(var(--passo-4) * -1);
+  border-block: var(--linea-filo) solid var(--filo);
+  background: var(--carta-alta);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--passo-3);
+  min-height: 64px;
+  padding: var(--passo-3) var(--passo-4);
+}
+
+.row + .row {
+  border-top: var(--linea-filo) solid var(--filo);
+}
+
+.texts {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--inchiostro-tenue);
+}
+
+.off :global(.nome) {
+  color: var(--inchiostro-tenue);
+}
+
+.mourning {
+  background: var(--inchiostro);
+  color: var(--carta);
+}
+
+.mourning .detail {
+  color: inherit;
+}

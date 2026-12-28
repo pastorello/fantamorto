@@ -12,6 +12,8 @@ import { hasStarted } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { RulesList } from "@/features/leagues/rules-list";
 import { ShareInvite } from "@/features/leagues/share-invite";
+import { teamProgress } from "@/features/teams/progress";
+import { formatDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 import styles from "./league.module.css";
 
@@ -30,7 +32,8 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
     <Screen title={it.league.title} back="/">
       <div className={styles.heading}>
         <h2 className="titolo">{league.name}</h2>
-        <p className="azione">{it.phases[league.phase]}</p>
+        <p className={`azione ${styles.phase}`}>{it.phases[league.phase]}</p>
+        {!hasStarted(league.phase) && <p>{it.league.startsOn(formatDate(league.rules.startsOn))}</p>}
       </div>
       {isAdmin && league.phase === "preparation" && (
         <section className={stack.group}>
@@ -41,7 +44,7 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
         </section>
       )}
       {isAdmin && league.phase === "enrollment" && <Invite league={league} />}
-      {!hasStarted(league.phase) && !isAdmin && <p>{it.league.welcome}</p>}
+      {league.phase === "enrollment" && <MyTeam league={league} viewerId={viewer.id} />}
       <Players league={league} viewerId={viewer.id} />
       <section className={stack.group}>
         <h2 className="titoletto">{it.league.rules}</h2>
@@ -89,6 +92,21 @@ function Invite({ league: { id, name, inviteCode } }: { league: League }) {
   );
 }
 
+function MyTeam({ league, viewerId }: { league: League; viewerId: string }) {
+  const me = league.players.find(({ id }) => id === viewerId);
+  if (!me) return null;
+  const chosen = me.namesChosen ?? 0;
+  return (
+    <section className={stack.group}>
+      <h2 className="titoletto">{it.league.team}</h2>
+      <p>{teamProgress(chosen, me.ready, league.rules)}</p>
+      <ButtonLink href={`/leghe/${league.id}/squadra`} variant={me.ready ? "secondary" : "primary"} wide>
+        {me.ready ? it.league.seeTeam : it.league.buildTeam}
+      </ButtonLink>
+    </section>
+  );
+}
+
 function Players({ league, viewerId }: { league: League; viewerId: string }) {
   const isAdmin = league.adminId === viewerId;
   return (
@@ -96,7 +114,11 @@ function Players({ league, viewerId }: { league: League; viewerId: string }) {
       <h2 className="titoletto">{it.league.players}</h2>
       <ul className={rows.rows}>
         {league.players.map((player) => {
-          const status = player.ready ? it.league.ready : it.league.notReady;
+          const ready = player.ready ? it.league.ready : it.league.notReady;
+          const status =
+            isAdmin && player.namesChosen !== null
+              ? it.league.names(ready, player.namesChosen, league.rules.namesPerTeam)
+              : ready;
           return (
             <li key={player.id} className={rows.row}>
               <span className={rows.main}>

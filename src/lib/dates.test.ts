@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
-import { formatDate, oneYearAfter, parseDate, todayInRome } from "./dates";
+import { addDays, formatDate, oneYearAfter, parseDate, todayInRome } from "./dates";
 
 test("oggi si legge sul calendario di Roma", () => {
   expect(todayInRome(new Date("2027-01-31T23:30:00Z"))).toBe("2027-02-01");
   expect(todayInRome(new Date("2027-07-01T21:59:00Z"))).toBe("2027-07-01");
+});
+
+test("i giorni si sommano anche a cavallo dell'anno", () => {
+  expect(addDays("2026-12-28", 7)).toBe("2027-01-04");
 });
 
 test("un anno dopo, anche dal 29 febbraio", () => {

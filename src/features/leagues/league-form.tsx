@@ -97,6 +97,14 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
           defaultValue={rules.repeatedNames ? "allowed" : "forbidden"}
         />
         <Field
+          label={text.startsOn}
+          name="startsOn"
+          type="date"
+          defaultValue={rules.startsOn}
+          error={state.errors?.startsOn}
+          required
+        />
+        <Field
           label={text.endsOn}
           name="endsOn"
           type="date"

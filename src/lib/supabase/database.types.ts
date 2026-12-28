@@ -47,14 +47,14 @@ isOneToOne: true
                   ]
                 },"league_rules": {
                   Row: {
-                    "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"version": number
+                    "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"starts_on": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"captain_doubles": boolean,"created_at"?: string,"ends_on": string,"fixed_points"?: number | null,"league_id": string,"names_per_team": number,"reason"?: string | null,"repeated_names": boolean,"version": number
+                    "author_id"?: string | null,"captain_doubles": boolean,"created_at"?: string,"ends_on": string,"fixed_points"?: number | null,"league_id": string,"names_per_team": number,"reason"?: string | null,"repeated_names": boolean,"starts_on": string,"version": number
                   }
                   Update: {
-                    "author_id"?: string | null,"captain_doubles"?: boolean,"created_at"?: string,"ends_on"?: string,"fixed_points"?: number | null,"league_id"?: string,"names_per_team"?: number,"reason"?: string | null,"repeated_names"?: boolean,"version"?: number
+                    "author_id"?: string | null,"captain_doubles"?: boolean,"created_at"?: string,"ends_on"?: string,"fixed_points"?: number | null,"league_id"?: string,"names_per_team"?: number,"reason"?: string | null,"repeated_names"?: boolean,"starts_on"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -117,6 +117,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"people": {
+                  Row: {
+                    "born_on": string,"checked_at": string,"dead": boolean,"died_on": string | null,"id": string,"name": string,"occupation": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "born_on": string,"checked_at"?: string,"dead"?: boolean,"died_on"?: string | null,"id": string,"name": string,"occupation"?: string | null
+                  }
+                  Update: {
+                    "born_on"?: string,"checked_at"?: string,"dead"?: boolean,"died_on"?: string | null,"id"?: string,"name"?: string,"occupation"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"picks": {
+                  Row: {
+                    "is_captain": boolean,"league_id": string,"person_id": string,"picked_at": string,"player_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "is_captain"?: boolean,"league_id": string,"person_id": string,"picked_at"?: string,"player_id": string
+                  }
+                  Update: {
+                    "is_captain"?: boolean,"league_id"?: string,"person_id"?: string,"picked_at"?: string,"player_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "picks_league_id_player_id_fkey"
+      columns: ["league_id","player_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["league_id","player_id"]
+    },{
+      foreignKeyName: "picks_person_id_fkey"
+      columns: ["person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"email_notifications": boolean,"id": string,"updated_at": string
@@ -137,15 +177,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_league":
-{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: string
+            "add_pick":
+{ Args: { "p_league": string,"p_person": string }; Returns: undefined
+                           },
+"choose_captain":
+{ Args: { "p_league": string,"p_person": string }; Returns: undefined
+                           },
+"create_league":
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: string
                            },
 "disable_invite":
 { Args: { "p_league": string }; Returns: undefined
                            },
 "invite_preview":
 { Args: { "p_code": string }; Returns: {
-              "admin_name": string,"bonuses": Json,"captain_doubles": boolean,"ends_on": string,"fixed_points": number,"league_name": string,"names_per_team": number,"repeated_names": boolean
+              "admin_name": string,"bonuses": Json,"captain_doubles": boolean,"ends_on": string,"fixed_points": number,"league_name": string,"names_per_team": number,"repeated_names": boolean,"starts_on": string
             }[]
                            },
 "join_league":
@@ -153,11 +199,14 @@ isOneToOne: false
                            },
 "league_players":
 { Args: { "p_league": string }; Returns: {
-              "display_name": string,"is_admin": boolean,"player_id": string,"ready": boolean
+              "display_name": string,"is_admin": boolean,"names_chosen": number,"player_id": string,"ready": boolean
             }[]
                            },
 "open_enrollment":
 { Args: { "p_league": string }; Returns: undefined
+                           },
+"remove_pick":
+{ Args: { "p_league": string,"p_person": string }; Returns: undefined
                            },
 "remove_player":
 { Args: { "p_league": string,"p_player": string }; Returns: undefined
@@ -165,11 +214,17 @@ isOneToOne: false
 "renew_invite":
 { Args: { "p_league": string }; Returns: undefined
                            },
+"save_person":
+{ Args: { "p_person": Json,"p_secret": string }; Returns: undefined
+                           },
+"taken_people":
+{ Args: { "p_league": string,"p_people": (string)[] }; Returns: string[]
+                           },
 "transfer_admin":
 { Args: { "p_league": string,"p_player": string }; Returns: undefined
                            },
 "update_league":
-{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean }; Returns: undefined
+{ Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_league": string,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: undefined
                            }
           }
           Enums: {

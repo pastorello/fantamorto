@@ -34,11 +34,17 @@ test("crea la lega cambiando le regole proposte", async ({ page }) => {
   await expect(page.getByLabel("Vietato")).toBeChecked();
   await expect(page.getByLabel("Quanti punti fissi")).toHaveValue("50");
 
+  await page.getByLabel("Fine della lega").fill("2030-02-01");
+  await page.getByLabel("Inizio della lega").fill("2030-02-01");
+  await page.getByRole("button", { name: "Crea la lega" }).click();
+  await expect(page.getByText("Scegli un giorno dopo l’inizio.")).toBeVisible();
+  await page.getByLabel("Inizio della lega").fill("2030-01-08");
   await page.getByLabel("Nome della lega").fill("I Bravi di Lecco");
   await page.getByLabel("Nomi per squadra, da 3 a 20").fill("5");
   await page.getByRole("button", { name: "Crea la lega" }).click();
   await expect(page.getByRole("heading", { name: "I Bravi di Lecco" })).toBeVisible();
   await expect(page.getByText("In preparazione")).toBeVisible();
+  await expect(page.getByText("Inizio previsto: 8 gennaio 2030")).toBeVisible();
   await expect(page.getByText("50 fissi")).toBeVisible();
   await expect(page.getByText("vietato")).toBeVisible();
   await expect(page.getByText("Bonus: Compleanno")).toBeVisible();
@@ -82,6 +88,7 @@ test("invita con il link, disattiva il codice e toglie una persona", async ({ pa
   await expect(renzo.getByText("Agnese ti invita nella lega", { exact: true })).toBeVisible();
   await expect(renzo.getByRole("heading", { name: "Il Lazzaretto" })).toBeVisible();
   await expect(renzo.getByText("100 meno l’età")).toBeVisible();
+  await expect(renzo.getByText("Inizio", { exact: true })).toBeVisible();
   await expect(renzo.getByText("Giocatori")).toHaveCount(0);
   expect(await renzo.content()).not.toContain("@example.com");
 

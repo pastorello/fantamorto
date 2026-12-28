@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Bonus, Rules } from "./rules";
 
 export type Phase = Database["public"]["Enums"]["league_phase"];
-export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean };
+export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean; /** Null se chi guarda non può saperlo. */ namesChosen: number | null };
 export type League = {
   id: string;
   name: string;
@@ -24,6 +24,7 @@ type RulesRow = {
   fixed_points: number | null;
   captain_doubles: boolean;
   repeated_names: boolean;
+  starts_on: string;
   ends_on: string;
 };
 
@@ -32,6 +33,7 @@ const toRules = (row: RulesRow, bonuses: Bonus[]): Rules => ({
   fixedPoints: row.fixed_points,
   captainDoubles: row.captain_doubles,
   repeatedNames: row.repeated_names,
+  startsOn: row.starts_on,
   endsOn: row.ends_on,
   bonuses,
 });
@@ -56,7 +58,7 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
       .from("leagues")
       .select(
         `id, name, phase, admin_id,
-        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, ends_on),
+        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, starts_on, ends_on),
         league_bonuses (name, points),
         league_invites (code)`,
       )
@@ -83,6 +85,7 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
       name: player.display_name,
       isAdmin: player.is_admin,
       ready: player.ready,
+      namesChosen: player.names_chosen,
     })),
     inviteCode: league_invites?.code ?? null,
   };

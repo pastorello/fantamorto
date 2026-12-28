@@ -10,6 +10,7 @@ export function RulesList({ rules }: { rules: Rules }) {
     [text.scoring, rules.fixedPoints === null ? text.byAge : text.fixed(rules.fixedPoints)],
     [text.captain, rules.captainDoubles ? text.doubles : text.none],
     [text.repeated, rules.repeatedNames ? text.allowed : text.forbidden],
+    [text.startsOn, formatDate(rules.startsOn)],
     [text.endsOn, formatDate(rules.endsOn)],
   ];
   return (

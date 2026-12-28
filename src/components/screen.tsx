@@ -4,9 +4,17 @@ import { it } from "@/messages/it";
 import { Icon } from "./icon";
 import styles from "./screen.module.css";
 
-type Props = { title?: string; back?: string; children: ReactNode };
+type Props = {
+  title?: string;
+  back?: string;
+  /** Un dato breve a destra del titolo. */
+  note?: string;
+  /** Da mettere dove compaiono dati dei personaggi. */
+  wikidata?: boolean;
+  children: ReactNode;
+};
 
-export function Screen({ title, back, children }: Props) {
+export function Screen({ title, back, note, wikidata, children }: Props) {
   return (
     <div className={styles.screen}>
       {title && (
@@ -17,9 +25,15 @@ export function Screen({ title, back, children }: Props) {
             </Link>
           )}
           <h1 className="titoletto">{title}</h1>
+          {note && <span className={`punti ${styles.note}`}>{note}</span>}
         </header>
       )}
       <main className={styles.body}>{children}</main>
+      {wikidata && (
+        <footer className={`dettaglio tenue ${styles.credit}`}>
+          <a href="https://www.wikidata.org/">{it.common.wikidata}</a>
+        </footer>
+      )}
     </div>
   );
 }

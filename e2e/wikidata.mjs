@@ -1,0 +1,105 @@
+// Una finta Wikidata per i test: stessa forma delle risposte vere, personaggi dei Promessi sposi.
+// POST /persone aggiunge o cambia una persona, così un test può farla morire.
+import { createServer } from "node:http";
+
+const people = new Map();
+let nextId = 900_000_000 + (Date.now() % 90_000_000);
+
+function put({ id = `Q${nextId++}`, ...person }) {
+  people.set(id, { id, ...people.get(id), ...person });
+  return people.get(id);
+}
+
+const fixed = [
+  ["Q800000001", "Don Abbondio", "1942-03-07", "curato"],
+  ["Q800000002", "Perpetua", "1948-10-02", "domestica del curato"],
+  ["Q800000003", "Conte Attilio", "1981-05-14", "nobile milanese (1981-)"],
+  ["Q800000004", "Fra Cristoforo", "1939-06-21", "frate cappuccino"],
+  ["Q800000005", "Don Ferrante", "1945-11-30", "erudito"],
+  ["Q800000006", "Donna Prassede", "1950-02-11", "nobildonna"],
+  ["Q800000007", "Azzecca-garbugli", "1937-09-09", "avvocato"],
+  ["Q800000008", "Il Griso", "1971-01-19", null],
+  ["Q800000009", "Fra Galdino", "1952-08-24", "frate cercatore"],
+];
+for (const [id, name, born, description] of fixed) put({ id, name, born, description });
+put({ id: "Q800000010", name: "Ludovico Abbondio", born: "1861-03-07", died: "1930-01-01", description: "mercante" });
+put({ id: "Q800000011", name: "Menico Abbondio", born: "2018-04-02", description: "ragazzo" });
+put({ id: "Q800000012", name: "Tonio Abbondio", born: "1960", description: "contadino" });
+
+const item = (id) => ({ snaktype: "value", datavalue: { type: "wikibase-entityid", value: { "entity-type": "item", id } } });
+/** «1942» è una data di cui si sa solo l'anno. */
+const time = (date) => ({
+  snaktype: "value",
+  datavalue: {
+    type: "time",
+    value: {
+      time: date.length === 4 ? `+${date}-00-00T00:00:00Z` : `+${date}T00:00:00Z`,
+      timezone: 0,
+      before: 0,
+      after: 0,
+      precision: date.length === 4 ? 9 : 11,
+      calendarmodel: "http://www.wikidata.org/entity/Q1985727",
+    },
+  },
+});
+const claim = (mainsnak) => [{ mainsnak, type: "statement", rank: "normal" }];
+const label = (language, value) => ({ [language]: { language, value } });
+
+function entity(id) {
+  if (id === "Q900") return { type: "item", id, labels: label("it", "bravo"), descriptions: {}, claims: {} };
+  const person = people.get(id);
+  if (!person) return { id, missing: true };
+  return {
+    type: "item",
+    id,
+    labels: label("it", person.name),
+    descriptions: person.description ? label("it", person.description) : {},
+    claims: {
+      P31: claim(item("Q5")),
+      P106: claim(item("Q900")),
+      ...(person.born && { P569: claim(time(person.born)) }),
+      ...(person.died && { P570: claim(time(person.died)) }),
+    },
+  };
+}
+
+const words = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+function search(query) {
+  const wanted = words(query.replace(/haswbstatement:\S+/, ""));
+  return [...people.values()]
+    .filter(({ name }) => wanted.every((word) => words(name).some((one) => one.startsWith(word))))
+    .map(({ id }) => ({ ns: 0, title: id }));
+}
+
+const slowedDown = new Set();
+
+createServer(async (request, response) => {
+  const url = new URL(request.url, "http://localhost");
+  const send = (status, body, headers = {}) =>
+    response.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(body));
+
+  if (url.pathname === "/persone" && request.method === "POST") {
+    let text = "";
+    for await (const chunk of request) text += chunk;
+    return send(200, put(JSON.parse(text)));
+  }
+  if (url.pathname !== "/w/api.php") return send(200, {});
+
+  // Wikidata chiede a ogni programma di dire chi è.
+  if (!/^Fantamorto\/1\.0 \(https?:\/\/\S+\)$/.test(request.headers["user-agent"] ?? "")) return send(403, {});
+
+  const params = url.searchParams;
+  if (params.get("action") === "wbgetentities") {
+    const ids = params.get("ids").split("|");
+    return send(200, { entities: Object.fromEntries(ids.map((id) => [id, entity(id)])), success: 1 });
+  }
+  const query = params.get("srsearch") ?? "";
+  // «Peste» trova sempre Wikidata occupata. «Galdino» solo la prima volta, per un secondo.
+  if (/peste/i.test(query)) return send(429, {}, { "retry-after": "60" });
+  if (/galdino/i.test(query) && !slowedDown.has(query)) {
+    slowedDown.add(query);
+    return send(429, {}, { "retry-after": "1" });
+  }
+  return send(200, { batchcomplete: true, query: { search: search(query) } });
+}).listen(3002);

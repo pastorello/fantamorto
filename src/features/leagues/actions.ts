@@ -8,6 +8,7 @@ import { todayInRome } from "@/lib/dates";
 import { withNext } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
+import { explain } from "./explain";
 import { parseInviteCode } from "./invite-code";
 import { invitePath, joinWithCode, rememberInvite } from "./pending-invite";
 import { getInvite } from "./queries";
@@ -17,13 +18,6 @@ import { parseLeague, type LeagueErrors, type LeagueInput } from "./rules";
 
 export type LeagueFormState = { errors?: LeagueErrors; error?: string };
 
-function explain(action: string, error: { code: string; message: string }): string {
-  if (error.message === "not_admin") return it.errors.notAdmin;
-  if (error.message === "already_started") return it.errors.alreadyStarted;
-  console.error(`${action}: non riuscito`, error.code);
-  return it.errors.generic;
-}
-
 const toArgs = (league: LeagueInput) => ({
   p_name: league.name,
   p_names_per_team: league.namesPerTeam,
@@ -31,6 +25,7 @@ const toArgs = (league: LeagueInput) => ({
   p_fixed_points: league.fixedPoints as number,
   p_captain_doubles: league.captainDoubles,
   p_repeated_names: league.repeatedNames,
+  p_starts_on: league.startsOn,
   p_ends_on: league.endsOn,
   p_bonuses: league.bonuses,
 });
