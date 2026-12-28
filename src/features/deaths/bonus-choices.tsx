@@ -8,12 +8,13 @@ export function BonusChoices({ bonuses, chosen = [] }: { bonuses: SavedBonus[]; 
   return (
     <fieldset className={styles.group}>
       <legend className="azione">{it.report.bonuses}</legend>
-      {bonuses.map(({ id, name, points }) => (
+      {bonuses.map(({ id, name, points, description }) => (
         <Checkbox
           key={id}
           name="bonus"
           value={id}
           label={name}
+          hint={description}
           note={`+${points}`}
           defaultChecked={chosen.includes(id)}
         />

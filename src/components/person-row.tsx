@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { it } from "@/messages/it";
 import { CaptainLabel } from "./captain-label";
+import { CursedLabel } from "./cursed-label";
 import styles from "./person-row.module.css";
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
   detail: string;
   points?: number;
   isCaptain?: boolean;
+  isCursed?: boolean;
   /** Spenta: non si può scegliere, e `detail` spiega perché. A lutto: decesso confermato. */
   look?: "off" | "mourning";
   /** Tutta la riga porta qui. */
@@ -17,7 +19,7 @@ type Props = {
 };
 
 /** Un personaggio, in squadra o nella ricerca. */
-export function PersonRow({ name, detail, points, isCaptain, look, href, children }: Props) {
+export function PersonRow({ name, detail, points, isCaptain, isCursed, look, href, children }: Props) {
   return (
     <li className={`${styles.row} ${look ? styles[look] : ""}`}>
       <div className={styles.texts}>
@@ -30,6 +32,7 @@ export function PersonRow({ name, detail, points, isCaptain, look, href, childre
         )}
         <span className={`dettaglio ${styles.detail}`}>{detail}</span>
         {isCaptain && <CaptainLabel />}
+        {isCursed && <CursedLabel />}
       </div>
       {points !== undefined && (
         <span className="punti" aria-label={it.team.points(points)}>

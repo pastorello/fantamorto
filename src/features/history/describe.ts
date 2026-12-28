@@ -2,7 +2,9 @@ import { formatDate, formatList } from "@/lib/dates";
 import type { Bonus } from "@/features/leagues/rules";
 import { it } from "@/messages/it";
 
-type Snapshot = { fixedPoints: number | null; captainDoubles: boolean; endsOn: string; bonuses: Bonus[] };
+type Snapshot = { fixedPoints: number | null; captainDoubles: boolean; endsOn: string; bonuses: Bonus[];
+  /** Mancano nelle righe scritte prima che la regola esistesse. */
+  cursedUnder40?: boolean; notes?: string | null };
 
 export type Entry = {
   kind: string;
@@ -22,13 +24,22 @@ function ruleChanges(before: Snapshot, after: Snapshot): string[] {
   const scoring = (rules: Snapshot) =>
     rules.fixedPoints === null ? it.rules.byAge : it.rules.fixed(rules.fixedPoints);
   const captain = (rules: Snapshot) => (rules.captainDoubles ? it.rules.doubles : it.rules.none);
+  const cursed = (rules: Snapshot) => (rules.cursedUnder40 ? it.rules.cursedWorth : it.rules.none);
   const rows: [string, string, string][] = [
     [it.rules.scoring, scoring(before), scoring(after)],
     [it.rules.captain, captain(before), captain(after)],
+    [it.rules.cursed, cursed(before), cursed(after)],
     [it.rules.endsOn, formatDate(before.endsOn), formatDate(after.endsOn)],
     [it.history.bonusNames, bonusText(before.bonuses), bonusText(after.bonuses)],
   ];
-  return rows.filter(([, old, now]) => old !== now).map((row) => it.history.change(...row));
+  const changes = rows.filter(([, old, now]) => old !== now).map((row) => it.history.change(...row));
+  // I testi lunghi non si ripetono qui: quelli nuovi si leggono nelle regole.
+  const descriptions = (rules: Snapshot) => rules.bonuses.map((bonus) => bonus.description ?? "").join("\n");
+  if (before.bonuses.length === after.bonuses.length && descriptions(before) !== descriptions(after)) {
+    changes.push(it.history.descriptions);
+  }
+  if ((before.notes ?? "") !== (after.notes ?? "")) changes.push(it.history.notes);
+  return changes;
 }
 
 /** Cosa è successo, in una frase, con i dettagli e il motivo sotto. Vale per la storia e per le email. */

@@ -1,7 +1,12 @@
+import type { Rules } from "@/features/leagues/rules";
 import type { Person } from "@/lib/wikidata/parse";
 
+/** Un local non viene da Wikidata: l'ha scritto un giocatore. */
+export const isLocal = (personId: string) => personId.startsWith("L");
+
 export const PERSON_ID = /^Q[1-9]\d{0,11}$/;
-const ADULT = 18;
+export const ADULT = 18;
+export const CURSED_BELOW = 40;
 
 /** Anni compiuti in un certo giorno. Chi è nato il 29 febbraio li compie il 1° marzo. */
 export function ageOn(bornOn: string, day: string): number {
@@ -20,11 +25,12 @@ export function refusal(person: Person, today: string): Refusal | null {
 
 /** Quanto varrebbe oggi. I punti veri li calcola il database, sui decessi confermati. */
 export function worthToday(
-  bornOn: string,
+  person: { bornOn: string; isCaptain?: boolean; isCursed?: boolean },
   today: string,
-  rules: { fixedPoints: number | null; captainDoubles: boolean },
-  isCaptain = false,
+  rules: Pick<Rules, "fixedPoints" | "captainDoubles" | "cursedUnder40">,
 ): number {
-  const base = rules.fixedPoints ?? Math.max(1, 100 - ageOn(bornOn, today));
-  return isCaptain && rules.captainDoubles ? base * 2 : base;
+  const base = rules.fixedPoints ?? Math.max(1, 100 - ageOn(person.bornOn, today));
+  const cursed = person.isCursed && rules.cursedUnder40 ? 1.5 : 1;
+  const captain = person.isCaptain && rules.captainDoubles ? 2 : 1;
+  return Math.ceil(base * cursed * captain);
 }

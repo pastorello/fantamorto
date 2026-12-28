@@ -36,6 +36,9 @@ type RulesRow = {
   fixed_points: number | null;
   captain_doubles: boolean;
   repeated_names: boolean;
+  cursed_under_40: boolean;
+  local_person: boolean;
+  notes?: string | null;
   starts_on: string;
   ends_on: string;
 };
@@ -45,9 +48,12 @@ const toRules = <B extends Bonus>(row: RulesRow, bonuses: B[]): Rules<B> => ({
   fixedPoints: row.fixed_points,
   captainDoubles: row.captain_doubles,
   repeatedNames: row.repeated_names,
+  cursedUnder40: row.cursed_under_40,
+  localPerson: row.local_person,
   startsOn: row.starts_on,
   endsOn: row.ends_on,
   bonuses,
+  notes: row.notes ?? null,
 });
 
 /** Le leghe di chi guarda: le altre le nasconde il database. */
@@ -93,8 +99,9 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
       .from("leagues")
       .select(
         `id, name, phase, admin_id, started_on,
-        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, starts_on, ends_on),
-        league_bonuses (id, name, points),
+        league_rules (names_per_team, fixed_points, captain_doubles, repeated_names, starts_on, ends_on,
+          cursed_under_40, local_person, notes),
+        league_bonuses (id, name, points, description),
         league_invites (code)`,
       )
       .eq("id", id)

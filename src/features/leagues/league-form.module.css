@@ -6,16 +6,49 @@
 .bonus {
   display: grid;
   grid-template-columns: 1fr 88px;
-  gap: 0 var(--passo-2);
+  gap: var(--passo-3) var(--passo-2);
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 0 var(--passo-3);
   border: 0;
 }
 
-.bonus legend {
-  margin-bottom: var(--passo-1);
-  padding: 0;
+.wide {
+  grid-column: 1 / -1;
+}
+
+.bonuses {
+  border-bottom: var(--linea-filo) solid var(--filo);
+}
+
+.bonuses details {
+  border-top: var(--linea-filo) solid var(--filo);
+}
+
+.bonuses summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--passo-3);
+  min-height: var(--passo-12);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bonuses summary::after {
+  content: "+";
+  order: -1;
+  flex: none;
+  width: var(--passo-4);
+  color: var(--inchiostro-tenue);
+}
+
+.bonuses details[open] summary::after {
+  content: "−";
+}
+
+.bonuses summary > :first-child {
+  flex: 1;
 }
 
 .bonus button {

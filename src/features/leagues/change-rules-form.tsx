@@ -6,12 +6,13 @@ import { FormMessage } from "@/components/form-message";
 import rows from "@/components/rows.module.css";
 import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
+import { TextArea } from "@/components/text-area";
 import { useForm } from "@/components/use-form";
 import { it } from "@/messages/it";
 import type { ChangeRulesState, PreviewRow } from "./actions";
 import { BonusFields } from "./bonus-fields";
 import styles from "./league-form.module.css";
-import type { Rules, SavedBonus } from "./rules";
+import { MAX_NOTES, type Rules, type SavedBonus } from "./rules";
 import { ScoringFields } from "./scoring-fields";
 
 type Props = {
@@ -48,6 +49,17 @@ export function ChangeRulesForm({ action, rules }: Props) {
           onChange={() => setStaleState(state)}
         />
         <p className="tenue">{text.bonusesHint}</p>
+        <div className={stack.group}>
+          <TextArea
+            label={it.leagueForm.notes}
+            name="notes"
+            rows={6}
+            maxLength={MAX_NOTES}
+            defaultValue={rules.notes ?? ""}
+            error={state.errors?.notes}
+          />
+          <p className="dettaglio tenue">{it.leagueForm.notesHint}</p>
+        </div>
       </div>
       {preview ? (
         <section className={stack.form}>

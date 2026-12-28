@@ -1,15 +1,17 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { requirePlayer } from "@/features/auth/viewer";
 import { explain } from "@/features/leagues/explain";
 import { appSecret } from "@/lib/app-secret";
-import { todayInRome } from "@/lib/dates";
+import { cleanText } from "@/lib/clean-text";
+import { parseDate, todayInRome } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { getPerson, WikidataBusy, type Person } from "@/lib/wikidata";
 import { it } from "@/messages/it";
-import { PERSON_ID, refusal } from "./person";
+import { ADULT, ageOn, PERSON_ID, refusal } from "./person";
 
 const teamPath = (leagueId: string) => `/leghe/${leagueId}/squadra`;
 
@@ -56,6 +58,48 @@ export async function chooseCaptain(leagueId: string, personId: string): Promise
   const supabase = await createClient();
   const { error } = await supabase.rpc("choose_captain", { p_league: leagueId, p_person: personId });
   if (error) return { error: explain("Scelta del capitano", error) };
+  refresh();
+  return {};
+}
+
+export async function chooseCursed(leagueId: string, personId: string): Promise<FormState> {
+  await requirePlayer(teamPath(leagueId));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("choose_cursed", { p_league: leagueId, p_person: personId });
+  if (error) return { error: explain("Scelta della morte maledetta", error) };
+  refresh();
+  return {};
+}
+
+export type LocalState = { errors?: Partial<Record<"name" | "bornOn", string>>; error?: string };
+
+export async function proposeLocal(leagueId: string, _: LocalState, form: FormData): Promise<LocalState> {
+  await requirePlayer(`${teamPath(leagueId)}/local`);
+  const today = todayInRome();
+  const name = cleanText(form.get("name"), 2, 60);
+  const bornOn = parseDate(form.get("bornOn"));
+  const isDate = bornOn && bornOn >= "1900-01-01" && bornOn <= today;
+  const errors: LocalState["errors"] = {};
+  if (!name) errors.name = it.errors.localName;
+  if (!isDate) errors.bornOn = it.errors.bornOn;
+  else if (ageOn(bornOn, today) < ADULT) errors.bornOn = it.errors.personMinor;
+  if (!name || !bornOn || Object.keys(errors).length > 0) return { errors };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("propose_local", { p_league: leagueId, p_name: name, p_born_on: bornOn });
+  if (error) return { error: explain("Proposta di un local", error) };
+  redirect(teamPath(leagueId));
+}
+
+export async function voteLocal(leagueId: string, personId: string, approves: boolean): Promise<FormState> {
+  await requirePlayer(`/leghe/${leagueId}`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("vote_local", {
+    p_league: leagueId,
+    p_person: personId,
+    p_approves: approves,
+  });
+  if (error) return { error: explain("Risposta su un local", error) };
   refresh();
   return {};
 }

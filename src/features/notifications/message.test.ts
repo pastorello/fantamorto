@@ -31,7 +31,7 @@ test("i nomi scritti dalle persone non diventano HTML", () => {
 });
 
 test("un cambio di regole elenca solo ciò che cambia, con il motivo", () => {
-  const after = { ...rules, endsOn: "2028-01-31", bonuses: [{ name: "In diretta", points: 5 }] };
+  const after = { ...rules, cursedUnder40: true, notes: "Niente parenti.", endsOn: "2028-01-31", bonuses: [{ name: "In diretta", points: 5 }] };
   expect(
     describe({
       ...notice, kind: "rules", automatic: false, author: "Agnese", person: null,
@@ -40,8 +40,10 @@ test("un cambio di regole elenca solo ciò che cambia, con il motivo", () => {
   ).toEqual({
     text: "Agnese ha cambiato le regole.",
     lines: [
+      "Morte maledetta: prima nessuno, adesso 50% in più, sotto i 40 anni.",
       "Fine: prima 28 dicembre 2027, adesso 31 gennaio 2028.",
       "Bonus: prima nessuno, adesso In diretta +5.",
+      "Sono cambiati i patti del gruppo. Si leggono nelle regole.",
       "Motivo: Era sbagliata",
     ],
   });

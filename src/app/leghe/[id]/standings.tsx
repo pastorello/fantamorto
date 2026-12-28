@@ -7,7 +7,7 @@ import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { daysLeft } from "@/features/deaths/deadline";
 import { PendingDeath } from "@/features/deaths/pending-death";
-import { getDeaths, getPoints, getStandings, type Death } from "@/features/deaths/queries";
+import { getDeaths, getPoints, getStandings, wikidataPage, type Death } from "@/features/deaths/queries";
 import { repeatLeague } from "@/features/leagues/actions";
 import { lastDecisionDay } from "@/features/leagues/phase";
 import type { League } from "@/features/leagues/queries";
@@ -134,7 +134,7 @@ async function Pending({ league, deaths }: { league: League; deaths: Death[] }) 
         name={death.name}
         detail={death.diedOn ? `${age} ${it.pending.date(formatDate(death.diedOn))}` : age}
         deadline={death.diedOn ? it.pending.daysLeft(daysLeft(death.proposedAt)) : it.pending.noDate}
-        source={{ url: death.source.url, label: it.death.sourceWikidata }}
+        source={{ url: wikidataPage(death.personId), label: it.death.sourceWikidata }}
         dates={death.diedOn ? undefined : { min: league.startedOn!, max: today < endsOn ? today : endsOn }}
         bonuses={bonuses}
       />

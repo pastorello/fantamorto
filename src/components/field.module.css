@@ -21,3 +21,8 @@
 .input[aria-invalid="true"] {
   border-color: var(--lumino);
 }
+
+.area {
+  padding-block: var(--passo-3);
+  resize: vertical;
+}

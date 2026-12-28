@@ -5,6 +5,7 @@ import { requirePlayer } from "@/features/auth/viewer";
 import { getDeaths } from "@/features/deaths/queries";
 import { ReportForm } from "@/features/deaths/report-form";
 import { getLeague } from "@/features/leagues/queries";
+import { isLocal } from "@/features/teams/person";
 import { getAllPicks } from "@/features/teams/queries";
 import { todayInRome } from "@/lib/dates";
 import { it } from "@/messages/it";
@@ -38,6 +39,7 @@ export default async function ReportPage({ params }: PageProps<"/leghe/[id]/segn
             people={people}
             dates={{ min: league.startedOn!, max: today < endsOn ? today : endsOn }}
             bonuses={bonuses}
+            hasLocals={people.some(({ value }) => isLocal(value))}
           />
         </>
       )}

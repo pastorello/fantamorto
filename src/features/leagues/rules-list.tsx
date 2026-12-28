@@ -9,24 +9,37 @@ export function RulesList({ rules }: { rules: Rules }) {
     [text.namesPerTeam, String(rules.namesPerTeam)],
     [text.scoring, rules.fixedPoints === null ? text.byAge : text.fixed(rules.fixedPoints)],
     [text.captain, rules.captainDoubles ? text.doubles : text.none],
+    [text.cursed, rules.cursedUnder40 ? text.cursedWorth : text.none],
+    [text.local, rules.localPerson ? text.localExtra : text.none],
     [text.repeated, rules.repeatedNames ? text.allowed : text.forbidden],
     [text.startsOn, formatDate(rules.startsOn)],
     [text.endsOn, formatDate(rules.endsOn)],
   ];
   return (
-    <dl className={styles.list}>
-      {rows.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-      {rules.bonuses.map(({ name, points }, i) => (
-        <div key={i}>
-          <dt>{text.bonus(name)}</dt>
-          <dd>+{points}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl className={styles.list}>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+        {rules.bonuses.map(({ name, points, description }, i) => (
+          <div key={i}>
+            <dt>
+              {text.bonus(name)}
+              {description && <span className={`dettaglio ${styles.when}`}>{description}</span>}
+            </dt>
+            <dd>+{points}</dd>
+          </div>
+        ))}
+      </dl>
+      {rules.notes && (
+        <section>
+          <h3 className="titoletto">{text.notes}</h3>
+          <p className={styles.notes}>{rules.notes}</p>
+        </section>
+      )}
+    </>
   );
 }

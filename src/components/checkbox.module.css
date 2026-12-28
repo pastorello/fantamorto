@@ -19,3 +19,11 @@
   margin-left: auto;
   white-space: nowrap;
 }
+
+.hint {
+  display: block;
+}
+
+.checkbox:has(.hint) {
+  padding-block: var(--passo-2);
+}

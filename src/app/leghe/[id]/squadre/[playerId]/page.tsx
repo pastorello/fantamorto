@@ -7,7 +7,7 @@ import { requirePlayer } from "@/features/auth/viewer";
 import { getDeaths, getPoints } from "@/features/deaths/queries";
 import { hasStarted } from "@/features/leagues/phase";
 import { getLeague } from "@/features/leagues/queries";
-import { ageOn, worthToday } from "@/features/teams/person";
+import { ageOn, isLocal, worthToday } from "@/features/teams/person";
 import { getTeam } from "@/features/teams/queries";
 import { formatDate, todayInRome } from "@/lib/dates";
 import { it } from "@/messages/it";
@@ -46,6 +46,8 @@ export default async function PlayerTeamPage({ params }: PageProps<"/leghe/[id]/
         <PersonRows>
           {team.map((person) => {
             const isCaptain = rules.captainDoubles && person.isCaptain;
+            const isCursed = rules.cursedUnder40 && person.isCursed;
+            const known = isLocal(person.id) ? it.team.local : person.occupation;
             const death = deaths.find(({ personId }) => personId === person.id);
             const won = points.find(({ eventId }) => eventId === death?.id);
             if (death?.diedOn && won) {
@@ -57,6 +59,7 @@ export default async function PlayerTeamPage({ params }: PageProps<"/leghe/[id]/
                   detail={it.death.diedOn(formatDate(death.diedOn), won.age)}
                   points={won.total}
                   isCaptain={isCaptain}
+                  isCursed={isCursed}
                   look="mourning"
                 />
               );
@@ -66,9 +69,10 @@ export default async function PlayerTeamPage({ params }: PageProps<"/leghe/[id]/
               <PersonRow
                 key={person.id}
                 name={person.name}
-                detail={person.occupation ? `${age}, ${person.occupation}` : age}
-                points={worthToday(person.bornOn, today, rules, person.isCaptain)}
+                detail={known ? `${age}, ${known}` : age}
+                points={worthToday(person, today, rules)}
                 isCaptain={isCaptain}
+                isCursed={isCursed}
               />
             );
           })}

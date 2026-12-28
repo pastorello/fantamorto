@@ -1,6 +1,7 @@
 import styles from "./captain-label.module.css";
 import { it } from "@/messages/it";
 
+/** Il capitano, con il crisantemo. */
 export function CaptainLabel() {
   return (
     <span className={`dettaglio ${styles.label}`}>

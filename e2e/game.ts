@@ -9,7 +9,7 @@ export const age = Number(today.slice(0, 4)) - 1950;
 export type Person = { id: string; name: string };
 
 /** Aggiunge o cambia una persona nella finta Wikidata. È nata il 1° gennaio 1950. */
-export async function wikidata(person: Partial<Person> & { died?: string }): Promise<Person> {
+export async function wikidata(person: Partial<Person> & { born?: string; died?: string }): Promise<Person> {
   const body = JSON.stringify({ born: "1950-01-01", description: "personaggio", ...person });
   return (await fetch("http://localhost:3002/persone", { method: "POST", body })).json();
 }

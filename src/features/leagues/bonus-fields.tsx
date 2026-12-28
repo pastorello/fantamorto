@@ -22,8 +22,8 @@ export function BonusFields({ bonuses, error, onChange }: Props) {
     setNextKey(nextKey + 1);
   }
 
-  function removeRow(key: number) {
-    setRows(rows.filter((row) => row.key !== key));
+  function update(kept: typeof rows) {
+    setRows(kept);
     onChange?.();
   }
 
@@ -33,42 +33,76 @@ export function BonusFields({ bonuses, error, onChange }: Props) {
         <h2 className="titoletto">{text.bonuses}</h2>
         <p className="tenue">{text.bonusesHint}</p>
       </div>
-      {rows.map((row, i) => (
-        <fieldset key={row.key} className={styles.bonus}>
-          <legend className="dettaglio tenue">{text.bonusNumber(i + 1)}</legend>
-          <input type="hidden" name="bonusId" value={row.id ?? ""} />
-          <Field
-            label={text.bonusName}
-            name="bonusName"
-            defaultValue={row.name}
-            placeholder={text.bonusExample}
-            autoComplete="off"
-          />
-          <Field
-            label={text.bonusPoints}
-            name="bonusPoints"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={1000}
-            defaultValue={row.points || undefined}
-          />
-          <Button
-            type="button"
-            variant="text"
-            aria-label={text.removeBonusNumber(i + 1)}
-            onClick={() => removeRow(row.key)}
-          >
-            {text.removeBonus}
-          </Button>
-        </fieldset>
-      ))}
+      {rows.length > 0 && (
+        <div className={styles.bonuses}>
+          {rows.map((row, i) => (
+            <BonusRow
+              key={row.key}
+              bonus={row}
+              number={i + 1}
+              onRemove={() => update(rows.filter((one) => one.key !== row.key))}
+            />
+          ))}
+        </div>
+      )}
       <FormMessage error={error} />
       {rows.length < MAX_BONUSES && (
         <Button type="button" variant="secondary" wide onClick={addRow}>
           {text.addBonus}
         </Button>
       )}
+      {rows.length > 1 && (
+        <Button type="button" variant="text" onClick={() => update([])}>
+          {text.removeAllBonuses}
+        </Button>
+      )}
     </section>
+  );
+}
+
+type RowProps = { bonus: Bonus & { id?: string }; number: number; onRemove: () => void };
+
+/** Un bonus già scritto è una riga sola, che si apre per cambiarlo. */
+function BonusRow({ bonus, number, onRemove }: RowProps) {
+  const text = it.leagueForm;
+  return (
+    <details open={bonus.name === ""}>
+      <summary>
+        <span>{bonus.name || text.newBonus}</span>
+        {bonus.points > 0 && <span className="punti">+{bonus.points}</span>}
+      </summary>
+      <fieldset className={styles.bonus} aria-label={text.bonusNumber(number)}>
+        <input type="hidden" name="bonusId" value={bonus.id ?? ""} />
+        <Field
+          label={text.bonusName}
+          name="bonusName"
+          defaultValue={bonus.name}
+          placeholder={text.bonusExample}
+          autoComplete="off"
+        />
+        <Field
+          label={text.bonusPoints}
+          name="bonusPoints"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={1000}
+          defaultValue={bonus.points || undefined}
+        />
+        <div className={styles.wide}>
+          <Field
+            label={text.bonusDescription}
+            name="bonusDescription"
+            defaultValue={bonus.description ?? ""}
+            placeholder={text.bonusDescriptionExample}
+            maxLength={200}
+            autoComplete="off"
+          />
+        </div>
+        <Button type="button" variant="text" aria-label={text.removeBonusNumber(number)} onClick={onRemove}>
+          {text.removeBonus}
+        </Button>
+      </fieldset>
+    </details>
   );
 }

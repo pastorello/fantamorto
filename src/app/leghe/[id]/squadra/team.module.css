@@ -1,5 +1,6 @@
 .actions {
   display: flex;
   flex-basis: 100%;
-  gap: var(--passo-6);
+  flex-wrap: wrap;
+  gap: 0 var(--passo-6);
 }
