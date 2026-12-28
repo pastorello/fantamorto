@@ -56,6 +56,11 @@ create function pg_temp.years_ago(n int) returns date language sql as $$
   select (pg_temp.today() - make_interval(years => n))::date $$;
 create function pg_temp.standings() returns table (line text) language sql as $$
   select format('%s %s %s (%s)', place, display_name, points, deaths) from public.league_standings(pg_temp.league()) $$;
+-- Tutti dicono sì a tutti i nomi: l'approvazione si prova in `team_review.test.sql`.
+create function pg_temp.approve_all() returns void language sql security definer as $$
+  insert into public.pick_votes select k.league_id, k.player_id, k.person_id, m.player_id, true
+  from public.picks k join public.memberships m on m.league_id = k.league_id and m.player_id <> k.player_id
+  where k.league_id = (select value::uuid from note where key = 'league') $$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 
 select is(
@@ -69,7 +74,7 @@ select pg_temp.act_as(1);
 insert into note select 'league', public.create_league('I Bravi', 4, null, true, true,
   pg_temp.today() + 7, pg_temp.today() + 100,
   '[{"name":"Compleanno","points":5},{"name":"In diretta","points":10}]');
-select throws_ok($$select public.start_league(pg_temp.league())$$, 'not_enrolling', 'non si parte dalla preparazione');
+select throws_ok($$select public.start_league(pg_temp.league())$$, 'not_reviewing', 'non si parte dalla preparazione');
 select public.open_enrollment(pg_temp.league());
 insert into note select 'code', code from public.league_invites;
 
@@ -102,6 +107,8 @@ select pg_temp.act_as(4);
 select throws_ok($$select public.start_league(pg_temp.league())$$, '42501', 'not_admin', 'un estraneo nemmeno');
 select pg_temp.act_as(1);
 select is((select count(*) from public.death_events), 0::bigint, 'prima dell''avvio nessun decesso si propone');
+select public.reveal_teams(pg_temp.league());
+select pg_temp.approve_all();
 select public.start_league(pg_temp.league());
 select results_eq($$select phase::text, started_on from public.leagues$$,
   $$select 'running', pg_temp.today()$$, 'la lega è in corso da oggi');

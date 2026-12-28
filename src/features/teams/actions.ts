@@ -91,15 +91,25 @@ export async function proposeLocal(leagueId: string, _: LocalState, form: FormDa
   redirect(teamPath(leagueId));
 }
 
-export async function voteLocal(leagueId: string, personId: string, approves: boolean): Promise<FormState> {
-  await requirePlayer(`/leghe/${leagueId}`);
+export type VoteState = FormState & { saved?: boolean };
+
+/** Una risposta sola per la squadra intera. `people` sono i nomi che la pagina mostrava. */
+export async function voteTeam(
+  leagueId: string,
+  playerId: string,
+  people: string[],
+  _: VoteState,
+  form: FormData,
+): Promise<VoteState> {
+  await requirePlayer(`/leghe/${leagueId}/squadre/${playerId}`);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("vote_local", {
+  const { error } = await supabase.rpc("vote_team", {
     p_league: leagueId,
-    p_person: personId,
-    p_approves: approves,
+    p_player: playerId,
+    p_people: people,
+    p_rejected: form.getAll("rejected").map(String),
   });
-  if (error) return { error: explain("Risposta su un local", error) };
+  if (error) return { error: explain("Risposta su una squadra", error) };
   refresh();
-  return {};
+  return { saved: true };
 }

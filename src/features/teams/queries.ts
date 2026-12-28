@@ -35,28 +35,34 @@ export async function getTeam(leagueId: string, playerId: string): Promise<Pick[
   }));
 }
 
-export type Local = {
-  id: string;
-  name: string;
-  bornOn: string;
-  /** Solo per il proprio: quanti hanno detto sì, su quanti, e se qualcuno ha detto no. */
-  answers: { approvals: number; voters: number; refused: boolean } | null;
+export type Verdict = "approved" | "rejected" | "pending";
+export type Review = {
+  playerId: string;
+  personId: string;
+  status: Verdict;
   /** Cosa ha risposto chi guarda. Null se non ha ancora risposto. */
   myVote: boolean | null;
 };
 
-/** I local proposti prima dell'avvio. Di quelli degli altri non si sa chi li ha proposti. */
-export async function getLocals(leagueId: string): Promise<Local[]> {
+/** Com'è messo ogni nome ancora in vita, mentre le squadre si approvano. Vuoto nelle altre fasi. */
+export async function getReview(leagueId: string): Promise<Review[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("league_locals", { p_league: leagueId });
-  if (error) throw new Error(`Lettura dei local non riuscita: ${error.code}`);
+  const { data, error } = await supabase.rpc("league_review", { p_league: leagueId });
+  if (error) throw new Error(`Lettura delle approvazioni non riuscita: ${error.code}`);
   return data.map((row) => ({
-    id: row.person_id,
-    name: row.name,
-    bornOn: row.born_on,
-    answers: row.mine ? { approvals: row.approvals, voters: row.voters, refused: row.refused } : null,
+    playerId: row.player_id,
+    personId: row.person_id,
+    status: row.status as Verdict,
     myVote: row.my_vote,
   }));
+}
+
+/** Chi deve approvare le squadre, e se ha già risposto su tutte. */
+export async function getVoters(leagueId: string): Promise<Map<string, boolean>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("review_voters", { p_league: leagueId });
+  if (error) throw new Error(`Lettura di chi approva non riuscita: ${error.code}`);
+  return new Map(data.map((row) => [row.player_id, row.done]));
 }
 
 /** Tra queste persone, quelle già prese da un altro dove i nomi ripetuti sono vietati. */

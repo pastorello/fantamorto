@@ -1,6 +1,0 @@
-.answers {
-  display: flex;
-  flex-basis: 100%;
-  gap: var(--passo-3);
-  margin-top: var(--passo-2);
-}

@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { createLeague, newEmail, openEnrollment, readInviteCode, register, signIn } from "./helpers";
+import { createLeague, newEmail, openEnrollment, readInviteCode, register, revealTeams, signIn } from "./helpers";
 
 async function newPerson(browser: Browser) {
   const context = await browser.newContext();
@@ -176,6 +176,7 @@ test("a lega partita il vecchio invito riporta chi gioca alle sue leghe", async 
   await createLeague(page, "La vigna di Renzo");
   const league = page.url();
   const code = await openEnrollment(page);
+  await revealTeams(page);
   await page.getByRole("link", { name: "Vai all’avvio" }).click();
   await page.getByRole("button", { name: "Avvia adesso" }).click();
   await expect(page.getByText("Sono ancora tutti vivi")).toBeVisible();
@@ -196,7 +197,7 @@ test("punti e conteggi restano su una riga anche con nomi lunghi", async ({ page
   await register(page, "Agnese Mondella detta la buona");
   await createLeague(page, "La Compagnia dei Promessi Sposi di Lecco");
   await openEnrollment(page);
-  await page.getByRole("link", { name: "Vai all’avvio" }).click();
+  await page.getByRole("link", { name: "Vai a scoprirle" }).click();
   const count = await page.getByText("0 di 10").boundingBox();
   expect(count!.height).toBeLessThan(30);
 });

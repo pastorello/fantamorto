@@ -19,6 +19,8 @@ export type Rules<B extends Bonus = Bonus> = {
   cursedUnder40: boolean;
   /** Un posto in più per una persona conosciuta solo dal gruppo. */
   localPerson: boolean;
+  /** Le squadre le approvano tutti, a maggioranza. Se no, solo chi amministra. */
+  teamsVoted: boolean;
   startsOn: string;
   endsOn: string;
   bonuses: B[];
@@ -42,6 +44,7 @@ export function proposedRules(today: string): Rules {
     repeatedNames: true,
     cursedUnder40: true,
     localPerson: true,
+    teamsVoted: true,
     startsOn,
     endsOn: oneYearAfter(startsOn),
     bonuses: it.rulebook.bonuses.map((bonus) => ({ ...bonus })),
@@ -146,6 +149,7 @@ export function parseLeague(form: FormData, today: string): { league: LeagueInpu
       repeatedNames: form.get("repeated") === "allowed",
       cursedUnder40: form.get("cursed") === "on",
       localPerson: form.get("local") === "on",
+      teamsVoted: form.get("approval") !== "admin",
       startsOn,
       endsOn,
       bonuses: bonuses.map(({ name, points, description }) => ({ name, points, description })),

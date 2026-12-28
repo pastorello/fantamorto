@@ -53,6 +53,27 @@ export async function openEnrollment(page: Page): Promise<string> {
   return readInviteCode(page);
 }
 
+/** Chi amministra chiude le iscrizioni e mostra le squadre a tutti. */
+export async function revealTeams(page: Page) {
+  await page.getByRole("link", { name: "Vai a scoprirle" }).click();
+  await page.getByRole("button", { name: "Scopri le squadre" }).click();
+  await expect(page.getByText("Squadre da approvare")).toBeVisible();
+}
+
+/** Risponde sulla squadra di un altro: i nomi in `rejected` non vanno bene, gli altri sì. */
+export async function voteTeam(page: Page, league: string, player: string, rejected: string[] = []) {
+  await page.goto(league);
+  await page.getByRole("link", { name: player, exact: true }).click();
+  await expect(page.getByRole("heading", { name: `La squadra di ${player}` })).toBeVisible();
+  // Toglie i segni di una risposta precedente.
+  for (const mark of await page.getByRole("checkbox").all()) await mark.uncheck();
+  for (const name of rejected) await page.getByLabel(name).check();
+  await page
+    .getByRole("button", { name: rejected.length === 0 ? "Approva la squadra" : /^Respingi/ })
+    .click();
+  await expect(page.getByText("Risposta salvata.")).toBeVisible();
+}
+
 export async function readInviteCode(page: Page): Promise<string> {
   const code = page.getByText(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
   await expect(code).toBeVisible();

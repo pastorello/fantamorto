@@ -12,7 +12,7 @@ import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
 import { requirePlayer } from "@/features/auth/viewer";
-import { hasStarted } from "@/features/leagues/phase";
+import { hasStarted, isBuilding } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { addPick } from "@/features/teams/actions";
 import { ageOn, refusal, worthToday } from "@/features/teams/person";
@@ -32,7 +32,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/l
   const league = await getLeague(id);
   // Chi ha tenuto la pagina aperta mentre la lega partiva ritrova la sua squadra, ormai bloccata.
   if (league && hasStarted(league.phase)) redirect(`/leghe/${id}/squadre/${viewer.id}`);
-  if (league?.phase !== "enrollment") notFound();
+  if (!league || !isBuilding(league.phase)) notFound();
 
   const team = await getTeam(id, viewer.id);
   const left = league.rules.namesPerTeam - countNames(team);

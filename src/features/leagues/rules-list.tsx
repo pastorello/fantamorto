@@ -12,6 +12,7 @@ export function RulesList({ rules }: { rules: Rules }) {
     [text.cursed, rules.cursedUnder40 ? text.cursedWorth : text.none],
     [text.local, rules.localPerson ? text.localExtra : text.none],
     [text.repeated, rules.repeatedNames ? text.allowed : text.forbidden],
+    [text.approval, rules.teamsVoted ? text.byVote : text.byAdmin],
     [text.startsOn, formatDate(rules.startsOn)],
     [text.endsOn, formatDate(rules.endsOn)],
   ];
