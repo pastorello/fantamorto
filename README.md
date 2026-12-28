@@ -43,6 +43,7 @@ Nel progetto Supabase online:
 
 - applica le migrazioni di `supabase/migrations`;
 - in Authentication, imposta l'indirizzo dell'app e aggiungi `https://<indirizzo>/auth/callback` tra quelli permessi;
+- in Authentication > Emails > SMTP Settings collega Brevo (`smtp-relay.brevo.com`, porta 587): nel piano gratuito, senza un SMTP proprio, i modelli delle email non si possono cambiare e i codici arrivano solo a chi fa parte del progetto;
 - usa `supabase/templates/codice.html` per le email "Confirm signup" e "Magic link", con codici di 6 cifre validi 600 secondi;
 - per entrare con Google, attiva il provider con le credenziali create su Google Cloud.
 
