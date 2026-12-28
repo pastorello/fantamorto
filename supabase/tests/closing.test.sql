@@ -56,6 +56,11 @@ create function pg_temp.years_ago(n int) returns date language sql as $$
   select (pg_temp.today() - make_interval(years => n))::date $$;
 create function pg_temp.standings() returns table (line text) language sql as $$
   select format('%s %s %s (%s)', place, display_name, points, deaths) from public.league_standings(pg_temp.league()) $$;
+-- Tutti dicono s√¨ a tutti i nomi: l'approvazione si prova in `team_review.test.sql`.
+create function pg_temp.approve_all() returns void language sql security definer as $$
+  insert into public.pick_votes select k.league_id, k.player_id, k.person_id, m.player_id, true
+  from public.picks k join public.memberships m on m.league_id = k.league_id and m.player_id <> k.player_id
+  where k.league_id = (select value::uuid from note where key = 'league') $$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 
 create function pg_temp.start_league(repeated boolean default true) returns void language plpgsql as $$ begin
@@ -98,7 +103,9 @@ select is((select count(*) from public.picks), 0::bigint, 'la squadra di prima √
 select public.add_pick(pg_temp.league(), 'Q900000004');
 select pg_temp.act_as(2); select public.add_pick(pg_temp.league(), 'Q900000001');
 select public.choose_captain(pg_temp.league(), 'Q900000001');
-select pg_temp.act_as(1); select public.start_league(pg_temp.league());
+select pg_temp.act_as(1); select public.reveal_teams(pg_temp.league());
+select pg_temp.approve_all();
+select public.start_league(pg_temp.league());
 select throws_ok($$select public.repeat_league(pg_temp.league(), pg_temp.today() + 7, pg_temp.today() + 100)$$,
   'not_finished', 'una lega in corso non si ripete');
 select public.report_death(pg_temp.league(), 'Q900000001', pg_temp.today(), 'https://example.com', '{}');

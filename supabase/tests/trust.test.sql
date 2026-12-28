@@ -56,6 +56,11 @@ create function pg_temp.years_ago(n int) returns date language sql as $$
   select (pg_temp.today() - make_interval(years => n))::date $$;
 create function pg_temp.standings() returns table (line text) language sql as $$
   select format('%s %s %s (%s)', place, display_name, points, deaths) from public.league_standings(pg_temp.league()) $$;
+-- Tutti dicono sì a tutti i nomi: l'approvazione si prova in `team_review.test.sql`.
+create function pg_temp.approve_all() returns void language sql security definer as $$
+  insert into public.pick_votes select k.league_id, k.player_id, k.person_id, m.player_id, true
+  from public.picks k join public.memberships m on m.league_id = k.league_id and m.player_id <> k.player_id
+  where k.league_id = (select value::uuid from note where key = 'league') $$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 
 create function pg_temp.waiting() returns table (line text) language sql as $$
@@ -81,6 +86,8 @@ select pg_temp.act_as(1); select public.add_pick(pg_temp.league(), 'Q900000001')
 select public.choose_captain(pg_temp.league(), 'Q900000001');
 select throws_ok($$select public.change_rules(pg_temp.league(), 50, true, pg_temp.today() + 100, '[]', 'Prova')$$,
   'not_running', 'prima dell''avvio le regole passano dall''altra strada');
+select public.reveal_teams(pg_temp.league());
+select pg_temp.approve_all();
 select public.start_league(pg_temp.league());
 
 -- Avvisi. Gli altri test possono averne lasciati: contano solo quelli di questa lega.

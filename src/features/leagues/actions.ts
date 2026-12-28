@@ -42,6 +42,7 @@ const toArgs = (league: LeagueInput) => ({
   p_cursed_under_40: league.cursedUnder40,
   p_local_person: league.localPerson,
   p_notes: league.notes ?? undefined,
+  p_teams_voted: league.teamsVoted,
 });
 
 export async function createLeague(_: LeagueFormState, form: FormData): Promise<LeagueFormState> {
@@ -122,6 +123,14 @@ export async function openEnrollment(id: string): Promise<FormState> {
   if (error) return { error: explain("Apertura delle iscrizioni", error) };
   refresh();
   return {};
+}
+
+/** Chiude le iscrizioni e mostra le squadre a tutta la lega, che le deve approvare. */
+export async function revealTeams(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}/scopri`);
+  const { error } = await (await createClient()).rpc("reveal_teams", { p_league: id });
+  if (error) return { error: explain("Scoperta delle squadre", error) };
+  redirect(`/leghe/${id}`);
 }
 
 export async function startLeague(id: string): Promise<FormState> {

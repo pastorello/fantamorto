@@ -11,6 +11,7 @@ const VALID: [string, string][] = [
   ["repeated", "allowed"],
   ["cursed", "on"],
   ["local", "on"],
+  ["approval", "vote"],
   ["startsOn", "2027-01-04"],
   ["endsOn", "2028-01-04"],
   ["notes", ""],
@@ -36,14 +37,14 @@ test("i valori proposti sono quelli del regolamento", () => {
 });
 
 test("legge le scelte diverse e i bonus, saltando le righe vuote", () => {
-  const data = form({ scoring: "fixed", captain: "none", repeated: "forbidden", cursed: "", local: "" }, [
+  const data = form({ scoring: "fixed", captain: "none", repeated: "forbidden", cursed: "", local: "", approval: "admin" }, [
     ["fixedPoints", "50"],
     ["bonusName", "Compleanno"], ["bonusPoints", "5"],
     ["bonusName", ""], ["bonusPoints", ""],
   ]);
   expect(parseLeague(data, TODAY)).toMatchObject({
     league: {
-      fixedPoints: 50, captainDoubles: false, repeatedNames: false, cursedUnder40: false, localPerson: false,
+      fixedPoints: 50, captainDoubles: false, repeatedNames: false, cursedUnder40: false, localPerson: false, teamsVoted: false,
       bonuses: [{ name: "Compleanno", points: 5, description: null }],
       notes: null,
     },

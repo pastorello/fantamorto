@@ -59,6 +59,12 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
           options={text.repeatedOptions}
           defaultValue={rules.repeatedNames ? "allowed" : "forbidden"}
         />
+        <Choices
+          legend={text.approval}
+          name="approval"
+          options={text.approvalOptions}
+          defaultValue={rules.teamsVoted ? "vote" : "admin"}
+        />
         <Field
           label={text.startsOn}
           name="startsOn"

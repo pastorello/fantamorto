@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, type Browser, type Page } from "@playwright/test";
-import { createLeague, openEnrollment, register } from "./helpers";
+import { createLeague, openEnrollment, register, revealTeams, voteTeam } from "./helpers";
 
 export const DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 export const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());
@@ -37,7 +37,8 @@ export async function runJob(name: string) {
   expect(response.status).toBe(200);
 }
 
-async function pick(page: Page, league: string, people: Person[], captain: Person) {
+/** Aggiunge questi nomi alla squadra di chi guarda, e sceglie il capitano. */
+export async function pick(page: Page, league: string, people: Person[], captain: Person) {
   for (const { name } of people) {
     await page.goto(`${league}/squadra/cerca?q=${encodeURIComponent(name)}`);
     await page.getByRole("button", { name: `Aggiungi ${name}` }).click();
@@ -75,6 +76,10 @@ export async function startedLeague(page: Page, browser: Browser) {
   await expect(renzo.getByText("Questa pagina è passata a miglior vita")).toBeVisible();
   await pick(renzo, league, [rodrigo, tramaglino, borromeo], tramaglino);
 
+  await page.goto(league);
+  await revealTeams(page);
+  await voteTeam(page, league, "Renzo");
+  await voteTeam(renzo, league, "Agnese");
   await page.goto(league);
   await page.getByRole("link", { name: "Vai all’avvio" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Agnese (tu)" })).toContainText("2 di 3");

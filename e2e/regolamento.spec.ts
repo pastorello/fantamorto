@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { runDailyCheck, today, unique, wikidata } from "./game";
-import { openEnrollment, register } from "./helpers";
+import { openEnrollment, register, revealTeams, voteTeam } from "./helpers";
 
 const year = Number(today.slice(0, 4));
 
@@ -30,7 +30,7 @@ test("una lega nuova parte dal regolamento del gruppo, che si può cambiare", as
   await expect(page.getByText("Niente scuse.")).toBeVisible();
 });
 
-test("il local approvato da tutti gioca, e la morte maledetta vale il 50% in più", async ({ page, browser }) => {
+test("il local approvato gioca, e la morte maledetta vale il 50% in più", async ({ page, browser }) => {
   test.slow();
   const griso = await wikidata({ name: unique("Il Griso"), born: `${year - 35}-01-01` });
   const others = await Promise.all(["Bettina", "Ambrogio Fusella"].map((name) => wikidata({ name: unique(name) })));
@@ -54,17 +54,17 @@ test("il local approvato da tutti gioca, e la morte maledetta vale il 50% in pi�
 
   // Il modulo del local.
   await renzo.getByRole("link", { name: "Componi la squadra" }).click();
-  await renzo.getByRole("link", { name: "Proponi il local" }).click();
+  await renzo.getByRole("link", { name: "Aggiungi il local" }).click();
   await renzo.getByLabel("Nome e cognome").fill(local);
   await renzo.getByLabel("Data di nascita").fill(`${year - 10}-01-01`);
-  await renzo.getByRole("button", { name: "Proponi al gruppo" }).click();
+  await renzo.getByRole("button", { name: "Aggiungi alla squadra" }).click();
   await expect(renzo.getByText("non ha ancora 18 anni")).toBeVisible();
   await expect(renzo.getByLabel("Nome e cognome")).toHaveValue(local);
   await expect(renzo.getByLabel("Data di nascita")).toBeFocused();
   await renzo.getByLabel("Data di nascita").fill(`${year - 70}-01-01`);
-  await renzo.getByRole("button", { name: "Proponi al gruppo" }).click();
-  await expect(renzo.getByText("70 anni, local, approvato da 0 su 1")).toBeVisible();
-  await expect(renzo.getByRole("link", { name: "Proponi il local" })).toHaveCount(0);
+  await renzo.getByRole("button", { name: "Aggiungi alla squadra" }).click();
+  await expect(renzo.getByText("70 anni, local")).toBeVisible();
+  await expect(renzo.getByRole("link", { name: "Aggiungi il local" })).toHaveCount(0);
 
   for (const { name } of [griso, ...others]) {
     await renzo.goto(`${league}/squadra/cerca?q=${encodeURIComponent(name)}`);
@@ -78,30 +78,21 @@ test("il local approvato da tutti gioca, e la morte maledetta vale il 50% in pi�
   // Chi ha 40 anni o più non può esserlo.
   await expect(renzo.getByRole("button", { name: /^Fai morte maledetta/ })).toHaveCount(1);
   await renzo.getByRole("button", { name: `Fai morte maledetta ${griso.name}` }).click();
-  await expect(renzo.getByText("Il tuo local aspetta che lo approvino tutti.")).toBeVisible();
-
-  // Agnese risponde senza sapere di chi è, e può cambiare idea.
-  await page.reload();
-  const votes = page.locator("section", { has: page.getByRole("heading", { name: "Local da approvare" }) });
-  await expect(votes).toContainText(local);
-  await expect(votes).not.toContainText("Renzo");
-  await votes.getByRole("button", { name: `Non approvo ${local}` }).click();
-  await expect(votes).toContainText("Non hai approvato");
-  await renzo.reload();
-  await expect(renzo.getByText("Qualcuno non approva il tuo local.")).toBeVisible();
-  await votes.getByRole("button", { name: `Approva ${local}` }).click();
-  await expect(votes).toContainText("Hai approvato");
-  await renzo.reload();
   await expect(renzo.getByText("È pronta.")).toBeVisible();
 
-  // Il local di Agnese non lo approva nessuno.
+  // Il local di Agnese verrà respinto.
   await page.goto(`${league}/squadra/local`);
   await page.getByLabel("Nome e cognome").fill("Tonio");
   await page.getByLabel("Data di nascita").fill("1960-01-01");
-  await page.getByRole("button", { name: "Proponi al gruppo" }).click();
-  await expect(page.getByText("approvato da 0 su 1")).toBeVisible();
+  await page.getByRole("button", { name: "Aggiungi alla squadra" }).click();
+  await expect(page.getByText(`${year - 1960} anni, local`)).toBeVisible();
+
+  await page.goto(league);
+  await revealTeams(page);
+  await voteTeam(page, league, "Renzo");
+  await voteTeam(renzo, league, "Agnese", ["Tonio"]);
   await page.goto(`${league}/avvia`);
-  await expect(page.getByText("Un local che non hanno approvato tutti resta fuori.")).toBeVisible();
+  await expect(page.getByText("Un nome respinto e non sostituito resta fuori.")).toBeVisible();
   await page.getByRole("button", { name: "Avvia adesso" }).click();
   await expect(page.getByText("Sono ancora tutti vivi")).toBeVisible();
   await page.goto(`${league}/squadre`);

@@ -56,6 +56,11 @@ create function pg_temp.years_ago(n int) returns date language sql as $$
   select (pg_temp.today() - make_interval(years => n))::date $$;
 create function pg_temp.standings() returns table (line text) language sql as $$
   select format('%s %s %s (%s)', place, display_name, points, deaths) from public.league_standings(pg_temp.league()) $$;
+-- Tutti dicono sì a tutti i nomi: l'approvazione si prova in `team_review.test.sql`.
+create function pg_temp.approve_all() returns void language sql security definer as $$
+  insert into public.pick_votes select k.league_id, k.player_id, k.person_id, m.player_id, true
+  from public.picks k join public.memberships m on m.league_id = k.league_id and m.player_id <> k.player_id
+  where k.league_id = (select value::uuid from note where key = 'league') $$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 
 -- Regole: 3 nomi, capitano, morte maledetta e local.
@@ -74,7 +79,6 @@ select pg_temp.act_as_job();
 select results_eq($$select cursed_under_40, local_person from public.invite_preview((select value from note where key = 'code'))$$,
   $$values (true, true)$$, 'l''invito mostra le due regole');
 select throws_ok($$select public.propose_local(pg_temp.league(), 'Gervaso', '1960-01-01')$$, '42501', null, 'senza account non si propone');
-select throws_ok($$select * from public.league_locals(pg_temp.league())$$, '42501', null, 'né si leggono i local');
 
 select pg_temp.act_as(2);
 select public.join_league((select value from note where key = 'code'));
@@ -89,34 +93,19 @@ select throws_ok($$select public.propose_local(pg_temp.league(), ' ', '1960-01-0
 select throws_ok($$select public.propose_local(pg_temp.league(), 'Gervaso', null)$$, 'P0001', 'invalid_local', 'serve la data di nascita');
 select public.propose_local(pg_temp.league(), 'Gervaso', '1960-01-01');
 select throws_ok($$select public.propose_local(pg_temp.league(), 'Tonio', '1960-01-01')$$, 'P0001', 'local_already', 'uno solo a testa');
-insert into note select 'local', person_id from public.league_locals(pg_temp.league());
-select throws_ok($$select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), true)$$,
-  'P0001', 'unknown_person', 'non si approva il proprio');
+insert into note select 'local', person_id from public.picks where person_id like 'L%';
 select throws_ok($$select public.add_pick(pg_temp.league(), (select value from note where key = 'local'))$$,
   'P0001', 'unknown_person', 'il local non passa dalla scelta normale');
-select results_eq($$select mine, approvals, voters, refused from public.league_locals(pg_temp.league())$$,
-  $$values (true, 0, 2, false)$$, 'chi propone vede quanti hanno risposto');
-select throws_ok($$select * from public.local_votes$$, '42501', null, 'i voti non si leggono');
-select throws_ok($$insert into public.local_votes values ('Q1', pg_temp.league(), '00000000-0000-0000-0000-000000000002', true)$$,
-  '42501', null, 'né si scrivono a mano');
 
 -- L'estraneo.
 select pg_temp.act_as(4);
-select is_empty($$select * from public.league_locals(pg_temp.league())$$, 'l''estraneo non vede i local');
-select is_empty($$select * from public.people where id like 'L%'$$, 'nemmeno nella tabella');
-select throws_ok($$select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), true)$$, '42501', 'not_member', 'né li approva');
+select is_empty($$select * from public.people where id like 'L%'$$, 'l''estraneo non vede i local');
 select throws_ok($$select public.propose_local(pg_temp.league(), 'Tonio', '1960-01-01')$$, '42501', 'not_member', 'né ne propone');
 
--- Approvare: tutti gli altri, chi amministra compreso.
+-- Fino a quando le squadre si scoprono, il local resta nascosto come gli altri nomi.
 select pg_temp.act_as(1);
-select results_eq($$select name, mine, my_vote, approvals, voters, refused from public.league_locals(pg_temp.league())$$,
-  $$values ('Gervaso', false, null::boolean, null::int, null::int, null::boolean)$$, 'gli altri vedono solo il nome, non i voti');
-select is_empty($$select * from public.picks where player_id <> '00000000-0000-0000-0000-000000000001'$$, 'né di chi è');
-select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), true);
-select pg_temp.act_as(3);
-select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), false);
+select is_empty($$select * from public.people where id like 'L%'$$, 'nemmeno chi amministra vede i local degli altri');
 select pg_temp.act_as(2);
-select results_eq($$select approvals, refused from public.league_locals(pg_temp.league())$$, $$values (1, true)$$, 'un no si vede, senza dire di chi');
 
 -- La squadra di Renzo: tre nomi, capitano e morte maledetta sulla stessa persona di 35 anni.
 select pg_temp.save(pg_temp.person('Q900000001', 'Griso', (pg_temp.today() - interval '35 years')::date));
@@ -129,13 +118,10 @@ select throws_ok($$select public.choose_cursed(pg_temp.league(), 'Q900000002')$$
 select public.choose_captain(pg_temp.league(), 'Q900000001');
 select public.choose_cursed(pg_temp.league(), 'Q900000001');
 select results_eq($$select ready, names_chosen from public.league_players(pg_temp.league()) where player_id = '00000000-0000-0000-0000-000000000002'$$,
-  $$values (false, 3)$$, 'con il local respinto la squadra non è pronta');
+  $$values (true, 3)$$, 'con tutte le cariche e il local la squadra è pronta');
 select pg_temp.act_as(3);
-select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), true);
-select results_eq($$select ready, names_chosen from public.league_players(pg_temp.league()) where player_id = '00000000-0000-0000-0000-000000000002'$$,
-  $$values (true, null::int)$$, 'si può cambiare idea, e con tutti i sì la squadra è pronta');
 
--- Lucia: solo la morte maledetta, e un local che nessuno approva.
+-- Lucia: solo la morte maledetta, e un local che nessun altro approva.
 select public.add_pick(pg_temp.league(), 'Q900000001');
 select public.choose_cursed(pg_temp.league(), 'Q900000001');
 select public.propose_local(pg_temp.league(), 'Tonio', '1970-01-01');
@@ -144,10 +130,13 @@ select throws_ok($$select public.choose_cursed(pg_temp.league(), 'Q900000003')$$
 select pg_temp.act_as(1);
 select throws_ok($$select public.update_league(pg_temp.league(), 'I Bravi', 3, null, true, true,
   pg_temp.today(), pg_temp.today() + 300, '[]', true, false)$$, 'P0001', 'local_chosen', 'la regola del local non si toglie se qualcuno l''ha già proposto');
+select public.reveal_teams(pg_temp.league());
+select pg_temp.approve_all();
+reset role;
+update public.pick_votes set approves = false where person_id = (select id from public.people where name = 'Tonio');
+select pg_temp.act_as(1);
 select public.start_league(pg_temp.league());
 select set_eq($$select name from public.people where id like 'L%'$$, array['Gervaso'], 'parte solo il local approvato');
-select is_empty($$select * from public.league_locals(pg_temp.league())$$, 'dopo l''avvio non c''è più niente da approvare');
-select throws_ok($$select public.vote_local(pg_temp.league(), (select value from note where key = 'local'), false)$$, 'P0001', 'already_started', 'né si cambia idea');
 reset role;
 select is((select count(*) from public.people where name = 'Tonio'), 0::bigint, 'i dati del local non approvato si cancellano');
 update public.people set checked_at = now() - interval '2 days';
@@ -186,7 +175,6 @@ reset role;
 delete from public.leagues where id = pg_temp.league();
 select is((select count(*) from public.people where league_id is not null), 0::bigint, 'cancellata la lega, il local non resta da nessuna parte');
 select is((select count(*) from public.people where id like 'Q90000000%'), 3::bigint, 'i personaggi di Wikidata restano');
-select is((select relrowsecurity from pg_class where oid = 'public.local_votes'::regclass), true, 'RLS è attiva');
 
 select * from finish();
 rollback;
