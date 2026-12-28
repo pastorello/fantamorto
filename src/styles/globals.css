@@ -1,0 +1,61 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--carta);
+  color: var(--inchiostro);
+  font-family: var(--font-testo);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--viola);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fuoco);
+  outline-offset: 3px;
+}
+
+.titolone,
+.titolo,
+.titoletto {
+  text-wrap: balance;
+}
+
+.punti,
+.numerone {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tenue {
+  color: var(--inchiostro-tenue);
+}

@@ -1,0 +1,23 @@
+.field {
+  display: grid;
+  gap: var(--passo-1);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--passo-12);
+  padding: 0 var(--passo-3);
+  border: var(--linea-tratto) solid var(--bordo);
+  border-radius: var(--angolo-smusso);
+  background: var(--carta-alta);
+  color: var(--inchiostro);
+}
+
+.input::placeholder {
+  color: var(--inchiostro-tenue);
+  opacity: 1;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--lumino);
+}

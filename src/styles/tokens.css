@@ -1,0 +1,124 @@
+/* Generato da scripts/tokens.mjs. Non modificare a mano: usa npm run tokens. */
+:root {
+  color-scheme: light;
+  --carta: #F4F2F5;
+  --carta-alta: #FFFFFF;
+  --carta-ombra: #E7E3EA;
+  --inchiostro: #17121B;
+  --inchiostro-tenue: #5E5566;
+  --filo: #CFC8D4;
+  --bordo: #857A8E;
+  --viola: #4F1F73;
+  --su-viola: #FFFFFF;
+  --viola-velo: #EADFF3;
+  --crisantemo: #F5B800;
+  --su-crisantemo: #17121B;
+  --lumino: #C4261D;
+  --lumino-velo: #FBE3E0;
+  --cipresso: #1D5A41;
+  --fuoco: var(--viola);
+  --manifesto: #FFFFFF;
+  --manifesto-inchiostro: #17121B;
+  --manifesto-tenue: #5E5566;
+  --passo-1: 4px;
+  --passo-2: 8px;
+  --passo-3: 12px;
+  --passo-4: 16px;
+  --passo-6: 24px;
+  --passo-8: 32px;
+  --passo-12: 48px;
+  --angolo-vivo: 0px;
+  --angolo-smusso: 3px;
+  --medaglione: 50%;
+  --linea-filo: 1px;
+  --linea-tratto: 2px;
+  --linea-lutto: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --carta: #16121A;
+    --carta-alta: #211B27;
+    --carta-ombra: #0E0B11;
+    --inchiostro: #F3EFF5;
+    --inchiostro-tenue: #B5AABD;
+    --filo: #3A3142;
+    --bordo: #85788F;
+    --viola: #C49BEA;
+    --su-viola: #1C0B2B;
+    --viola-velo: #33204A;
+    --crisantemo: #F5B800;
+    --su-crisantemo: #17121B;
+    --lumino: #FF7A6B;
+    --lumino-velo: #431814;
+    --cipresso: #7CC7A2;
+    --fuoco: var(--viola);
+    --manifesto: #F3EFF5;
+    --manifesto-inchiostro: #17121B;
+    --manifesto-tenue: #5E5566;
+  }
+}
+
+.titolone {
+  font-family: var(--font-titoli);
+  font-size: 52px;
+  line-height: 50px;
+  font-weight: 700;
+}
+
+.titolo {
+  font-family: var(--font-titoli);
+  font-size: 36px;
+  line-height: 38px;
+  font-weight: 700;
+}
+
+.titoletto {
+  font-family: var(--font-titoli);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.numerone {
+  font-family: var(--font-titoli);
+  font-size: 64px;
+  line-height: 60px;
+  font-weight: 700;
+}
+
+.nome {
+  font-family: var(--font-testo);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+.testo {
+  font-family: var(--font-testo);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.azione {
+  font-family: var(--font-testo);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+.dettaglio {
+  font-family: var(--font-testo);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 450;
+}
+
+.punti {
+  font-family: var(--font-testo);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+}
