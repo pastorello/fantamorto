@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/action-button";
+import { ButtonLink } from "@/components/button";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
@@ -32,6 +33,9 @@ export default async function ProfilePage() {
           {it.profile.signOut}
         </SubmitButton>
       </form>
+      <ButtonLink href="/profilo/cancella" variant="text">
+        {it.profile.deleteAccount}
+      </ButtonLink>
     </Screen>
   );
 }

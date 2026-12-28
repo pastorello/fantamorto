@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { it } from "@/messages/it";
 
 export type Death = {
   id: string;
@@ -82,7 +83,7 @@ export async function getStandings(leagueId: string) {
   return data.map((row) => ({
     place: row.place,
     id: row.player_id,
-    name: row.display_name,
+    name: row.display_name ?? it.league.gone,
     points: row.points,
     deaths: row.deaths,
   }));

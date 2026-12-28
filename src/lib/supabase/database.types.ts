@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"leagues": {
                   Row: {
-                    "admin_id": string,"created_at": string,"id": string,"name": string,"phase": Database["public"]['Enums']["league_phase"],"started_on": string | null,"updated_at": string
+                    "admin_id": string,"created_at": string,"id": string,"name": string,"phase": Database["public"]['Enums']["league_phase"],"previous_id": string | null,"started_on": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_id": string,"created_at"?: string,"id"?: string,"name": string,"phase"?: Database["public"]['Enums']["league_phase"],"started_on"?: string | null,"updated_at"?: string
+                    "admin_id": string,"created_at"?: string,"id"?: string,"name": string,"phase"?: Database["public"]['Enums']["league_phase"],"previous_id"?: string | null,"started_on"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "admin_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"phase"?: Database["public"]['Enums']["league_phase"],"started_on"?: string | null,"updated_at"?: string
+                    "admin_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"phase"?: Database["public"]['Enums']["league_phase"],"previous_id"?: string | null,"started_on"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -179,18 +179,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "memberships"
       referencedColumns: ["league_id","player_id"]
+    },{
+      foreignKeyName: "leagues_previous_id_fkey"
+      columns: ["previous_id"]
+isOneToOne: true
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
     }
                   ]
                 },"memberships": {
                   Row: {
-                    "joined_at": string,"league_id": string,"player_id": string
+                    "joined_at": string,"league_id": string,"left_at": string | null,"player_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "joined_at"?: string,"league_id": string,"player_id": string
+                    "joined_at"?: string,"league_id": string,"left_at"?: string | null,"player_id": string
                   }
                   Update: {
-                    "joined_at"?: string,"league_id"?: string,"player_id"?: string
+                    "joined_at"?: string,"league_id"?: string,"left_at"?: string | null,"player_id"?: string
                   }
                   Relationships: [
                     {
@@ -287,14 +293,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"email_notifications": boolean,"id": string,"updated_at": string
+                    "created_at": string,"deleted_at": string | null,"display_name": string,"email_notifications": boolean,"id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"email_notifications"?: boolean,"id": string,"updated_at"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"display_name": string,"email_notifications"?: boolean,"id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"email_notifications"?: boolean,"id"?: string,"updated_at"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"email_notifications"?: boolean,"id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -331,6 +337,9 @@ isOneToOne: false
 "create_league":
 { Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: string
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "disable_invite":
 { Args: { "p_league": string }; Returns: undefined
                            },
@@ -357,6 +366,9 @@ isOneToOne: false
               "deaths": number,"display_name": string,"place": number,"player_id": string,"points": number
             }[]
                            },
+"leave_league":
+{ Args: { "p_league": string }; Returns: undefined
+                           },
 "open_enrollment":
 { Args: { "p_league": string }; Returns: undefined
                            },
@@ -382,6 +394,14 @@ isOneToOne: false
                            },
 "renew_invite":
 { Args: { "p_league": string }; Returns: undefined
+                           },
+"repeat_league":
+{ Args: { "p_ends_on": string,"p_league": string,"p_starts_on": string }; Returns: string
+                           },
+"repeated_leagues":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "admin_name": string,"code": string,"league_name": string
+            }[]
                            },
 "report_death":
 { Args: { "p_bonuses": (string)[],"p_died_on": string,"p_league": string,"p_person": string,"p_source": string }; Returns: string

@@ -14,7 +14,7 @@ import { explain } from "./explain";
 import { parseInviteCode } from "./invite-code";
 import { invitePath, joinWithCode, rememberInvite } from "./pending-invite";
 import { getInvite } from "./queries";
-import { parseLeague, parseRuleChange, type LeagueErrors, type LeagueInput } from "./rules";
+import { parseLeague, parseRuleChange, proposedRules, type LeagueErrors, type LeagueInput } from "./rules";
 
 // Chi può fare cosa, e in quale fase, lo decide il database: qui si traducono solo le risposte.
 
@@ -93,7 +93,7 @@ export async function changeRules(
     const changed = was && (was.place !== row.place || was.points !== row.points);
     return {
       id: row.player_id,
-      name: row.display_name,
+      name: row.display_name ?? it.league.gone,
       place: row.place,
       points: row.points,
       was: changed ? { place: was.place, points: was.points } : undefined,
@@ -121,6 +121,24 @@ export async function startLeague(id: string): Promise<FormState> {
   const { error } = await (await createClient()).rpc("start_league", { p_league: id });
   if (error) return { error: explain("Avvio della lega", error) };
   redirect(`/leghe/${id}`);
+}
+
+/** Una lega nuova con le stesse regole. Le date sono quelle proposte a chi ne crea una. */
+export async function repeatLeague(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}`);
+  const { startsOn, endsOn } = proposedRules(todayInRome());
+  const { data: newId, error } = await (
+    await createClient()
+  ).rpc("repeat_league", { p_league: id, p_starts_on: startsOn, p_ends_on: endsOn });
+  if (error) return { error: explain("Nuova lega dalla precedente", error) };
+  redirect(`/leghe/${newId}`);
+}
+
+export async function leaveLeague(id: string): Promise<FormState> {
+  await requirePlayer(`/leghe/${id}/esci`);
+  const { error } = await (await createClient()).rpc("leave_league", { p_league: id });
+  if (error) return { error: explain("Uscita dalla lega", error) };
+  redirect("/");
 }
 
 export async function disableInvite(id: string): Promise<FormState> {

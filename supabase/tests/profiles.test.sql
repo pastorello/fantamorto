@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'renzo@example.com'),
@@ -78,9 +78,13 @@ select is(
   'Renzo T.', 'il nome di Renzo è rimasto il suo'
 );
 delete from auth.users where id = '00000000-0000-0000-0000-000000000001';
-select is_empty(
-  $$select * from public.profiles where id = '00000000-0000-0000-0000-000000000001'$$,
-  'cancellato l''account, sparisce il profilo'
+select is(
+  (select display_name from public.profiles where id = '00000000-0000-0000-0000-000000000001'),
+  'Account cancellato', 'cancellato l''account, il nome non c''è più'
+);
+select isnt(
+  (select deleted_at from public.profiles where id = '00000000-0000-0000-0000-000000000001'), null,
+  'la riga vuota resta per le leghe giocate'
 );
 
 select * from finish();

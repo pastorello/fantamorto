@@ -5,7 +5,9 @@ import rows from "@/components/rows.module.css";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { getViewer, requirePlayer } from "@/features/auth/viewer";
-import { getMyLeagues } from "@/features/leagues/queries";
+
+import { invitePath } from "@/features/leagues/pending-invite";
+import { getMyLeagues, getRepeatedLeagues } from "@/features/leagues/queries";
 import { it } from "@/messages/it";
 import styles from "./home.module.css";
 
@@ -53,10 +55,28 @@ function StartButtons() {
 
 async function PlayerHome() {
   const { displayName } = await requirePlayer("/");
-  const leagues = await getMyLeagues();
+  const [leagues, repeated] = await Promise.all([getMyLeagues(), getRepeatedLeagues()]);
   return (
     <Screen>
       <h1 className="titolo">{it.home.greeting(displayName)}</h1>
+      {repeated.length > 0 && (
+        <section className={stack.group}>
+          <h2 className="titoletto">{it.home.repeated}</h2>
+          <ul className={rows.rows}>
+            {repeated.map(({ name, admin, code }) => (
+              <li key={code}>
+                <Link href={invitePath(code)} className={`${rows.row} ${rows.link}`}>
+                  <span className={rows.main}>
+                    <span className="nome">{name}</span>
+                    <span className="dettaglio tenue">{it.home.repeatedBy(admin)}</span>
+                  </span>
+                  <Icon name="avanti" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {leagues.length > 0 ? (
         <section className={stack.group}>
           <h2 className="titoletto">{it.home.leagues}</h2>

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, type Browser, type Page } from "@playwright/test";
 import { createLeague, openEnrollment, register } from "./helpers";
 
-const DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+export const DATABASE = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 export const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());
 export const age = Number(today.slice(0, 4)) - 1950;
 
