@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { requirePlayer } from "@/features/auth/viewer";
 import { explain } from "@/features/leagues/explain";
+import { isLocal } from "@/features/teams/person";
 import { cleanText } from "@/lib/clean-text";
 import { parseDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -49,12 +50,14 @@ export async function reportDeath(leagueId: string, _: ReportState, form: FormDa
   const person = String(form.get("person") ?? "");
   const diedOn = parseDate(form.get("diedOn"));
   const source = parseSource(form.get("source"));
-  if (!person || !diedOn || !source) {
+  // Per un local la fonte si può lasciare vuota, ma se c'è deve essere un indirizzo.
+  const sourceIsFine = source !== null || (isLocal(person) && !form.get("source"));
+  if (!person || !diedOn || !sourceIsFine) {
     return {
       errors: {
         person: person ? undefined : it.errors.personMissing,
         diedOn: diedOn ? undefined : it.errors.dateMissing,
-        source: source ? undefined : it.errors.sourceFormat,
+        source: sourceIsFine ? undefined : it.errors.sourceFormat,
       },
     };
   }
@@ -64,7 +67,8 @@ export async function reportDeath(leagueId: string, _: ReportState, form: FormDa
     p_league: leagueId,
     p_person: person,
     p_died_on: diedOn,
-    p_source: source,
+    // I tipi generati non dicono che questo argomento può essere null.
+    p_source: source as string,
     p_bonuses: texts(form, "bonus"),
   });
   if (error) return { error: explain("Segnalazione di un decesso", error) };

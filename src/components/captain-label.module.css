@@ -12,3 +12,9 @@
 .label svg {
   flex: none;
 }
+
+.cursed {
+  padding-left: var(--passo-2);
+  background: var(--viola);
+  color: var(--su-viola);
+}

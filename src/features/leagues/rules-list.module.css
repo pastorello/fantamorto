@@ -21,3 +21,12 @@
   font-weight: 650;
   text-align: right;
 }
+
+.when {
+  display: block;
+}
+
+.notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

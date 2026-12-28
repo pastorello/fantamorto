@@ -16,9 +16,10 @@ type Props = {
   people: { value: string; label: string }[];
   dates: { min: string; max: string };
   bonuses: SavedBonus[];
+  hasLocals: boolean;
 };
 
-export function ReportForm({ leagueId, people, dates, bonuses }: Props) {
+export function ReportForm({ leagueId, people, dates, bonuses, hasLocals }: Props) {
   const { state, pending, form } = useForm(reportDeath.bind(null, leagueId), {});
   const text = it.report;
 
@@ -34,8 +35,9 @@ export function ReportForm({ leagueId, people, dates, bonuses }: Props) {
         autoComplete="off"
         placeholder={text.sourceExample}
         error={state.errors?.source}
-        required
+        required={!hasLocals}
       />
+      {hasLocals && <p className="dettaglio tenue">{text.sourceLocal}</p>}
       <BonusChoices bonuses={bonuses} />
       <FormMessage error={state.error} />
       <SubmitButton wide pending={pending}>

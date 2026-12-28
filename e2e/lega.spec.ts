@@ -23,6 +23,7 @@ test("crea la lega cambiando le regole proposte", async ({ page }) => {
   await page.getByLabel("Quanti punti fissi").fill("50");
   await page.getByLabel("Vietato").check();
   await page.getByLabel("Nomi per squadra, da 3 a 20").fill("21");
+  await page.getByRole("button", { name: "Togli tutti i bonus" }).click();
   await page.getByRole("button", { name: "Aggiungi un bonus" }).click();
   await page.getByRole("button", { name: "Aggiungi un bonus" }).click();
   await page.getByRole("group", { name: "Bonus 2" }).getByLabel("Nome").fill("Compleanno");

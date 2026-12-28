@@ -37,8 +37,12 @@ export async function register(page: Page, name: string): Promise<string> {
   return email;
 }
 
+/** Una lega con le regole più semplici: il regolamento già compilato si prova in `regolamento.spec.ts`. */
 export async function createLeague(page: Page, name: string) {
   await page.goto("/leghe/nuova");
+  await page.getByLabel("Morte maledetta").uncheck();
+  await page.getByLabel("Local").uncheck();
+  await page.getByRole("button", { name: "Togli tutti i bonus" }).click();
   await page.getByLabel("Nome della lega").fill(name);
   await page.getByRole("button", { name: "Crea la lega" }).click();
   await expect(page.getByText("In preparazione")).toBeVisible();

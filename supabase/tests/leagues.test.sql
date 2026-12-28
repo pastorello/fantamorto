@@ -77,8 +77,8 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.create_league('Lega', 10, null, true, true, current_date + 1, current_date + 2,
-    (select jsonb_agg(jsonb_build_object('name', 'Bonus', 'points', 1)) from generate_series(1, 11)))$$,
-  '23514', null, 'l''undicesimo bonus è rifiutato'
+    (select jsonb_agg(jsonb_build_object('name', 'Bonus', 'points', 1)) from generate_series(1, 21)))$$,
+  '23514', null, 'il ventunesimo bonus è rifiutato'
 );
 select throws_ok(
   $$select public.create_league(' L', 10, null, true, true, current_date + 1, current_date + 2, '[]')$$,

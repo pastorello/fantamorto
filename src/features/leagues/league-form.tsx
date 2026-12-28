@@ -5,12 +5,13 @@ import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
+import { TextArea } from "@/components/text-area";
 import { useForm } from "@/components/use-form";
 import { it } from "@/messages/it";
 import type { LeagueFormState } from "./actions";
 import { BonusFields } from "./bonus-fields";
 import styles from "./league-form.module.css";
-import type { Rules } from "./rules";
+import { MAX_NOTES, type Rules } from "./rules";
 import { ScoringFields } from "./scoring-fields";
 
 type Props = {
@@ -51,7 +52,7 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
           error={state.errors?.namesPerTeam}
           required
         />
-        <ScoringFields rules={rules} error={state.errors?.fixedPoints} />
+        <ScoringFields rules={rules} error={state.errors?.fixedPoints} withLocal />
         <Choices
           legend={text.repeated}
           name="repeated"
@@ -76,6 +77,17 @@ export function LeagueForm({ action, name, rules, submit }: Props) {
         />
       </section>
       <BonusFields bonuses={rules.bonuses} error={state.errors?.bonuses} />
+      <div className={stack.group}>
+        <TextArea
+          label={text.notes}
+          name="notes"
+          rows={6}
+          maxLength={MAX_NOTES}
+          defaultValue={rules.notes ?? ""}
+          error={state.errors?.notes}
+        />
+        <p className="dettaglio tenue">{text.notesHint}</p>
+      </div>
       <div className={stack.group}>
         <FormMessage error={state.error ?? (state.errors && it.errors.checkForm)} />
         <SubmitButton wide pending={pending}>

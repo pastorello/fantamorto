@@ -14,7 +14,9 @@ import { hasStarted } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { RulesList } from "@/features/leagues/rules-list";
 import { ShareInvite } from "@/features/leagues/share-invite";
+import { LocalVotes } from "@/features/teams/local-votes";
 import { teamProgress } from "@/features/teams/progress";
+import { getLocals, getTeam } from "@/features/teams/queries";
 import { formatDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 import styles from "./league.module.css";
@@ -48,7 +50,7 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
         </section>
       )}
       {isAdmin && league.phase === "enrollment" && <Invite league={league} />}
-      {league.phase === "enrollment" && <MyTeam league={league} viewerId={viewer.id} />}
+      {league.phase === "enrollment" && <Team league={league} viewerId={viewer.id} />}
       <Players league={league} viewerId={viewer.id} />
       {isAdmin && league.phase === "enrollment" && (
         <section className={stack.group}>
@@ -108,19 +110,22 @@ function Invite({ league: { id, name, inviteCode } }: { league: League }) {
   );
 }
 
-function MyTeam({ league, viewerId }: { league: League; viewerId: string }) {
+async function Team({ league, viewerId }: { league: League; viewerId: string }) {
   const me = league.players.find(({ id }) => id === viewerId);
   if (!me) return null;
-  const chosen = me.namesChosen ?? 0;
+  const [team, locals] = await Promise.all([getTeam(league.id, viewerId), getLocals(league.id)]);
   return (
-    <section className={stack.group}>
-      {me.ready && !me.isAdmin && <Illustration name="clessidra" />}
-      <h2 className="titoletto">{it.league.team}</h2>
-      <p>{teamProgress(chosen, me.ready, league.rules)}</p>
-      <ButtonLink href={`/leghe/${league.id}/squadra`} variant={me.ready ? "secondary" : "primary"} wide>
-        {me.ready ? it.league.seeTeam : it.league.buildTeam}
-      </ButtonLink>
-    </section>
+    <>
+      <LocalVotes leagueId={league.id} locals={locals.filter(({ answers }) => !answers)} />
+      <section className={stack.group}>
+        {me.ready && !me.isAdmin && <Illustration name="clessidra" />}
+        <h2 className="titoletto">{it.league.team}</h2>
+        <p>{teamProgress(team, locals, league.rules)}</p>
+        <ButtonLink href={`/leghe/${league.id}/squadra`} variant={me.ready ? "secondary" : "primary"} wide>
+          {me.ready ? it.league.seeTeam : it.league.buildTeam}
+        </ButtonLink>
+      </section>
+    </>
   );
 }
 

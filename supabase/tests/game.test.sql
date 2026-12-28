@@ -247,32 +247,32 @@ select results_eq($$select automatic, author_id from public.league_log where per
 
 reset role;
 select results_eq(
-  $$select place, display_name, points from private.rank_players(pg_temp.league(), 50, false, private.today(), '{}')$$,
+  $$select place, display_name, points from private.rank_players(pg_temp.league(), 50, false, private.today(), '{}', false)$$,
   $$values (1, 'Renzo', 150), (2, 'Agnese', 100), (2, 'Lucia', 100)$$, 'pari in tutto: stesso posto'
 );
 update public.league_bonuses set points = 50 where name = 'Compleanno';
 delete from public.death_events where person_id in ('Q900000002', 'Q900000004');
 select results_eq(
-  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 50, true, private.today(), '{}')$$,
+  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 50, true, private.today(), '{}', false)$$,
   $$values (1, 'Agnese', 150, 2), (2, 'Renzo', 50, 1), (2, 'Lucia', 50, 1)$$, 'con punti fissi il capitano raddoppia'
 );
 -- Agnese: 1 + 50 in due decessi. Lucia: 51 in uno solo.
 select results_eq(
   $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 1, false, private.today(),
-    jsonb_build_object(pg_temp.bonus('Compleanno'), 49, pg_temp.bonus('In diretta'), 50))$$,
+    jsonb_build_object(pg_temp.bonus('Compleanno'), 49, pg_temp.bonus('In diretta'), 50), false)$$,
   $$values (1, 'Agnese', 51, 2), (2, 'Renzo', 50, 1), (3, 'Lucia', 1, 1)$$, 'i bonus arrivano da fuori, per l''anteprima'
 );
 insert into public.event_bonuses select id, pg_temp.bonus('In diretta') from public.death_events where person_id = 'Q900000005';
 select results_eq(
   $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 1, false, private.today(),
-    jsonb_build_object(pg_temp.bonus('Compleanno'), 49, pg_temp.bonus('In diretta'), 50))$$,
+    jsonb_build_object(pg_temp.bonus('Compleanno'), 49, pg_temp.bonus('In diretta'), 50), false)$$,
   $$values (1, 'Agnese', 51, 2), (2, 'Lucia', 51, 1), (3, 'Renzo', 50, 1)$$, 'a pari punti vince chi ha più decessi'
 );
 insert into public.death_events (league_id, person_id, status, died_on)
   values (pg_temp.league(), 'Q900000004', 'confirmed', private.today());
 -- Renzo: 50 e 1. Lucia: 1 e 50, poi 2 e 49 cambiando i bonus.
 select results_eq(
-  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), null, false, private.today() - 1, '{}')$$,
+  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), null, false, private.today() - 1, '{}', false)$$,
   $$values (1, 'Lucia', 41, 1), (2, 'Agnese', 1, 1), (3, 'Renzo', 0, 0)$$, 'dopo la fine non si contano'
 );
 -- Renzo: 50+50 in due. Agnese: 51 e 49 in due.
@@ -283,14 +283,14 @@ delete from public.picks where person_id = 'Q900000001' and player_id = '0000000
 insert into public.picks (league_id, player_id, person_id)
   values (pg_temp.league(), '00000000-0000-0000-0000-000000000002', 'Q900000005');
 select results_eq(
-  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 50, false, private.today(), '{}')$$,
+  $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 50, false, private.today(), '{}', false)$$,
   $$values (1, 'Agnese', 100, 2), (1, 'Renzo', 100, 2), (1, 'Lucia', 100, 2)$$, 'stessi punti, decessi e massimo: pari'
 );
 insert into public.event_bonuses select id, pg_temp.bonus('In diretta') from public.death_events
   where person_id in ('Q900000004', 'Q900000005');
 select results_eq(
   $$select place, display_name, points, deaths from private.rank_players(pg_temp.league(), 50, false, private.today(),
-    jsonb_build_object(pg_temp.bonus('Compleanno'), 20, pg_temp.bonus('In diretta'), 10))$$,
+    jsonb_build_object(pg_temp.bonus('Compleanno'), 20, pg_temp.bonus('In diretta'), 10), false)$$,
   $$values (1, 'Agnese', 120, 2), (2, 'Renzo', 120, 2), (2, 'Lucia', 120, 2)$$,
   'pari anche nei decessi: vince il punteggio singolo più alto'
 );
@@ -316,9 +316,9 @@ update public.league_rules set starts_on = '2024-01-01', ends_on = private.today
 update public.people set born_on = '1944-02-29' where id = 'Q900000001';
 delete from public.death_events where league_id = pg_temp.league();
 insert into public.death_events (league_id, person_id, status, died_on) values (pg_temp.league(), 'Q900000001', 'confirmed', '2025-02-28');
-select is((select distinct age from private.score(pg_temp.league(), null, true, private.today(), '{}')), 80, 'il 28 febbraio non ha ancora compiuto gli anni');
+select is((select distinct age from private.score(pg_temp.league(), null, true, private.today(), '{}', false)), 80, 'il 28 febbraio non ha ancora compiuto gli anni');
 update public.death_events set died_on = '2025-03-01' where league_id = pg_temp.league();
-select is((select distinct age from private.score(pg_temp.league(), null, true, private.today(), '{}')), 81, 'il 1° marzo sì');
+select is((select distinct age from private.score(pg_temp.league(), null, true, private.today(), '{}', false)), 81, 'il 1° marzo sì');
 
 select * from finish();
 rollback;

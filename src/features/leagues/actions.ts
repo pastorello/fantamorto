@@ -39,6 +39,9 @@ const toArgs = (league: LeagueInput) => ({
   p_starts_on: league.startsOn,
   p_ends_on: league.endsOn,
   p_bonuses: league.bonuses,
+  p_cursed_under_40: league.cursedUnder40,
+  p_local_person: league.localPerson,
+  p_notes: league.notes ?? undefined,
 });
 
 export async function createLeague(_: LeagueFormState, form: FormData): Promise<LeagueFormState> {
@@ -83,6 +86,7 @@ export async function changeRules(
     p_captain_doubles: change.captainDoubles,
     p_ends_on: change.endsOn,
     p_bonuses: change.bonuses,
+    p_cursed_under_40: change.cursedUnder40,
   };
 
   const supabase = await createClient();
@@ -103,7 +107,11 @@ export async function changeRules(
 
   const reason = cleanText(form.get("reason"), 2, 200);
   if (!reason) return { preview, reasonError: it.errors.reason };
-  const saved = await supabase.rpc("change_rules", { ...args, p_reason: reason });
+  const saved = await supabase.rpc("change_rules", {
+    ...args,
+    p_notes: change.notes ?? undefined,
+    p_reason: reason,
+  });
   if (saved.error) return { preview, error: explain("Cambio delle regole", saved.error) };
   redirect(`/leghe/${id}`);
 }

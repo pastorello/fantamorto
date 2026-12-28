@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Checkbox } from "@/components/checkbox";
 import { Choices } from "@/components/choices";
 import { Field } from "@/components/field";
 import { it } from "@/messages/it";
+import choices from "@/components/choices.module.css";
 import type { Rules } from "./rules";
 
-/** Quanto vale un decesso e se il capitano raddoppia. */
-export function ScoringFields({ rules, error }: { rules: Rules; error?: string }) {
+type Props = { rules: Rules; error?: string; withLocal?: boolean };
+
+/** Quanto vale un decesso. `withLocal` finché si può ancora decidere se c'è il local. */
+export function ScoringFields({ rules, error, withLocal }: Props) {
   const [scoring, setScoring] = useState(rules.fixedPoints === null ? "age" : "fixed");
   const text = it.leagueForm;
   return (
@@ -38,6 +42,13 @@ export function ScoringFields({ rules, error }: { rules: Rules; error?: string }
         options={text.captainOptions}
         defaultValue={rules.captainDoubles ? "double" : "none"}
       />
+      <fieldset className={choices.group}>
+        <legend className="dettaglio">{text.extra}</legend>
+        <Checkbox name="cursed" label={text.cursed} hint={text.cursedHint} defaultChecked={rules.cursedUnder40} />
+        {withLocal && (
+          <Checkbox name="local" label={text.local} hint={text.localHint} defaultChecked={rules.localPerson} />
+        )}
+      </fieldset>
     </>
   );
 }

@@ -43,9 +43,11 @@ export default async function DeathPage({ params }: PageProps<"/leghe/[id]/deces
         name={death.name}
         date={it.death.dateAndAge(formatDate(death.diedOn), ageOn(death.bornOn, death.diedOn))}
         source={
-          <a href={death.source.url} target="_blank" rel="noreferrer">
-            {death.source.wikidata ? it.death.sourceWikidata : it.death.source}
-          </a>
+          death.source && (
+            <a href={death.source.url} target="_blank" rel="noreferrer">
+              {death.source.wikidata ? it.death.sourceWikidata : it.death.source}
+            </a>
+          )
         }
       >
         <p>{it.death.announce}</p>
@@ -72,7 +74,9 @@ export default async function DeathPage({ params }: PageProps<"/leghe/[id]/deces
 }
 
 function Sum({ points, death, rules }: { points: Points; death: Death; rules: Rules }) {
-  const { age, base, isCaptain, total } = points;
+  const { age, base, isCaptain, isCursed, total } = points;
+  // Con il capitano il mezzo punto sparisce nel raddoppio, senza si arrotonda in su.
+  const half = !isCursed ? 0 : isCaptain ? base / 2 : Math.ceil(base / 2);
   const why =
     rules.fixedPoints !== null ? it.death.fixed : 100 - age >= 1 ? it.death.byAge(age) : it.death.atLeastOne(age);
   return (
@@ -81,10 +85,16 @@ function Sum({ points, death, rules }: { points: Points; death: Death; rules: Ru
         <dt>{why}</dt>
         <dd className="punti">{base}</dd>
       </div>
+      {isCursed && (
+        <div>
+          <dt>{it.death.cursed}</dt>
+          <dd className="punti">+{half.toLocaleString("it")}</dd>
+        </div>
+      )}
       {isCaptain && (
         <div>
           <dt>{it.death.captain}</dt>
-          <dd className="punti">+{base}</dd>
+          <dd className="punti">+{(base + half).toLocaleString("it")}</dd>
         </div>
       )}
       {death.bonuses.map((bonus) => (

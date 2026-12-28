@@ -16,6 +16,7 @@ import { hasStarted } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { addPick } from "@/features/teams/actions";
 import { ageOn, refusal, worthToday } from "@/features/teams/person";
+import { countNames } from "@/features/teams/progress";
 import { getTaken, getTeam } from "@/features/teams/queries";
 import { todayInRome } from "@/lib/dates";
 import { searchPeople, searchTerms, WikidataBusy, type Person } from "@/lib/wikidata";
@@ -34,7 +35,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/l
   if (league?.phase !== "enrollment") notFound();
 
   const team = await getTeam(id, viewer.id);
-  const left = league.rules.namesPerTeam - team.filter(({ dead }) => !dead).length;
+  const left = league.rules.namesPerTeam - countNames(team);
   const tooShort = text !== "" && !searchTerms(text);
 
   return (
@@ -131,7 +132,7 @@ async function Results({ league, text, mine, canAdd }: ResultsProps) {
             key={person.id}
             name={person.name}
             detail={person.occupation ? `${age}, ${person.occupation}` : age}
-            points={worthToday(person.bornOn, today, league.rules)}
+            points={worthToday({ bornOn: person.bornOn }, today, league.rules)}
           >
             {canAdd && (
               <ActionButton

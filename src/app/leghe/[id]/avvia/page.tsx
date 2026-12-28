@@ -42,7 +42,9 @@ export default async function StartPage({ params }: PageProps<"/leghe/[id]/avvia
               </li>
             ))}
           </ul>
-          <p>{it.start.unfinishedText}</p>
+          <p>
+            {it.start.unfinishedText} {league.rules.localPerson && it.start.unfinishedLocal}
+          </p>
         </section>
       )}
       {startsOn !== todayInRome() && <p>{it.start.early(formatDate(startsOn))}</p>}
