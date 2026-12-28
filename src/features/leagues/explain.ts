@@ -1,0 +1,23 @@
+import "server-only";
+import { it } from "@/messages/it";
+
+const reasons: Record<string, string> = {
+  not_admin: it.errors.notAdmin,
+  already_started: it.errors.alreadyStarted,
+  not_enrolling: it.errors.notEnrolling,
+  not_member: it.errors.notMember,
+  person_dead: it.errors.personDead,
+  person_minor: it.errors.personMinor,
+  already_picked: it.errors.alreadyPicked,
+  not_available: it.errors.notAvailable,
+  team_full: it.errors.teamFull,
+  teams_too_big: it.errors.teamsTooBig,
+  names_repeated: it.errors.namesRepeated,
+};
+
+/** Traduce il rifiuto del database. Quelli imprevisti finiscono nei log, senza dati personali. */
+export function explain(action: string, error: { code: string; message: string }): string {
+  const reason = reasons[error.message];
+  if (!reason) console.error(`${action}: non riuscito`, error.code);
+  return reason ?? it.errors.generic;
+}

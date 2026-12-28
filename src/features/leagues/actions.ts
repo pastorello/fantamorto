@@ -8,6 +8,7 @@ import { todayInRome } from "@/lib/dates";
 import { withNext } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
+import { explain } from "./explain";
 import { parseInviteCode } from "./invite-code";
 import { invitePath, joinWithCode, rememberInvite } from "./pending-invite";
 import { getInvite } from "./queries";
@@ -16,13 +17,6 @@ import { parseLeague, type LeagueErrors, type LeagueInput } from "./rules";
 // Chi può fare cosa, e in quale fase, lo decide il database: qui si traducono solo le risposte.
 
 export type LeagueFormState = { errors?: LeagueErrors; error?: string };
-
-function explain(action: string, error: { code: string; message: string }): string {
-  if (error.message === "not_admin") return it.errors.notAdmin;
-  if (error.message === "already_started") return it.errors.alreadyStarted;
-  console.error(`${action}: non riuscito`, error.code);
-  return it.errors.generic;
-}
 
 const toArgs = (league: LeagueInput) => ({
   p_name: league.name,

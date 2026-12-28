@@ -29,17 +29,3 @@
   display: grid;
   gap: var(--passo-2);
 }
-
-.empty {
-  display: grid;
-  flex: 1;
-  align-content: center;
-  justify-items: center;
-  gap: var(--passo-2);
-  padding: var(--passo-8) var(--passo-6);
-  text-align: center;
-}
-
-.empty p {
-  max-width: 32ch;
-}

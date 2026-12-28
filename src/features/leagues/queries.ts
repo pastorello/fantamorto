@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Bonus, Rules } from "./rules";
 
 export type Phase = Database["public"]["Enums"]["league_phase"];
-export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean };
+export type Player = { id: string; name: string; isAdmin: boolean; ready: boolean; /** Null se chi guarda non può saperlo. */ namesChosen: number | null };
 export type League = {
   id: string;
   name: string;
@@ -85,6 +85,7 @@ export const getLeague = cache(async (id: string): Promise<League | null> => {
       name: player.display_name,
       isAdmin: player.is_admin,
       ready: player.ready,
+      namesChosen: player.names_chosen,
     })),
     inviteCode: league_invites?.code ?? null,
   };

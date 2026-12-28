@@ -35,3 +35,18 @@
   gap: var(--passo-6);
   padding: var(--passo-6) var(--passo-4);
 }
+
+.note {
+  margin-left: auto;
+  padding-left: var(--passo-3);
+}
+
+.credit {
+  padding: 0 var(--passo-4) var(--passo-4);
+}
+
+.credit a {
+  display: inline-block;
+  padding: var(--passo-3) 0;
+  color: inherit;
+}

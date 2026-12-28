@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import styles from "./button.module.css";
 
-type Look = { variant?: "primary" | "secondary" | "text"; wide?: boolean };
+type Look = { variant?: "primary" | "secondary" | "text" | "icon"; wide?: boolean };
 
 function className({ variant = "primary", wide }: Look) {
+  if (variant === "icon") return styles.icon;
   if (variant === "text") return `azione ${styles.text}`;
   return ["azione", styles.button, variant === "secondary" && styles.secondary, wide && styles.wide]
     .filter(Boolean)

@@ -75,7 +75,7 @@ async function PlayerHome() {
           </ul>
         </section>
       ) : (
-        <section className={styles.empty}>
+        <section className={stack.empty}>
           <h2 className="titoletto">{it.home.emptyTitle}</h2>
           <p className="tenue">{it.home.emptyText}</p>
         </section>

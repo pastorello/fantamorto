@@ -2,7 +2,7 @@
 
 Web app per giocare al fantamorto in leghe private tra amici. Next.js, React e Supabase.
 
-Stato: tappa 2 di 6, la lega. Si crea una lega con le sue regole e si invitano gli amici con un codice o un link. Le squadre arrivano con la prossima tappa.
+Stato: tappa 3 di 6, le squadre. Si crea una lega, si invitano gli amici e ognuno sceglie i suoi nomi, cercandoli su Wikidata. L'avvio e la classifica arrivano con la prossima tappa.
 
 ## Avviarla sul proprio computer
 
@@ -11,9 +11,11 @@ Servono Node.js 22 o successivo e Docker acceso.
 ```bash
 npm ci
 npx supabase start
-cp .env.example .env.local   # poi metti EMAIL_SIGN_IN=1 e i due valori mostrati da: npx supabase status
+cp .env.example .env.local   # poi compilalo come spiegato qui sotto
 npm run dev
 ```
+
+In `.env.local` metti i due valori di Supabase mostrati da `npx supabase status`, `EMAIL_SIGN_IN=1`, `APP_URL=http://localhost:3000` e come `APP_SECRET` il segreto finto di `supabase/seed.sql`.
 
 L'app risponde su http://localhost:3000. Le email non partono davvero: i codici di accesso si leggono su http://localhost:54324.
 
@@ -42,6 +44,7 @@ Dietro un reverse proxy servono HTTPS e l'intestazione `Host` originale.
 Nel progetto Supabase online:
 
 - applica le migrazioni di `supabase/migrations`;
+- crea nel Vault un segreto casuale di almeno 32 caratteri, di nome `app_secret`, e mettilo uguale in `APP_SECRET`: con questo il database riconosce l'app;
 - in Authentication, imposta l'indirizzo dell'app e aggiungi `https://<indirizzo>/auth/callback` tra quelli permessi;
 - per ora si entra solo con Google. Per riaccendere il codice via email metti `EMAIL_SIGN_IN=1` e segui i due punti qui sotto;
 - in Authentication > Emails > SMTP Settings collega Brevo (`smtp-relay.brevo.com`, porta 587): nel piano gratuito, senza un SMTP proprio, i modelli delle email non si possono cambiare e i codici arrivano solo a chi fa parte del progetto;

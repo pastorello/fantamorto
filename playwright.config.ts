@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Il segreto è quello finto di supabase/seed.sql.
+const local = {
+  APP_URL: "http://localhost:3000",
+  APP_SECRET: "segreto-finto-solo-per-le-prove-in-locale",
+  WIKIDATA_API: "http://localhost:3002/w/api.php",
+};
+
 // Serve Supabase in locale (npx supabase start) e la build pronta (npm run build).
 export default defineConfig({
   testDir: "e2e",
@@ -22,16 +29,21 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node e2e/wikidata.mjs",
+      url: "http://localhost:3002",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       // I test entrano con il codice via email, che online è spento.
       command: "npm run start",
       url: "http://localhost:3000",
-      env: { EMAIL_SIGN_IN: "1" },
+      env: { ...local, EMAIL_SIGN_IN: "1" },
       reuseExistingServer: !process.env.CI,
     },
     {
       command: "npm run start -- --port 3001",
       url: "http://localhost:3001",
-      env: { EMAIL_SIGN_IN: "" },
+      env: { ...local, EMAIL_SIGN_IN: "" },
       reuseExistingServer: !process.env.CI,
     },
   ],
