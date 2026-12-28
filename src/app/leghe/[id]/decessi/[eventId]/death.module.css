@@ -1,0 +1,18 @@
+.sum > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--passo-4);
+  padding: var(--passo-3) 0;
+  border-top: var(--linea-filo) solid var(--filo);
+  overflow-wrap: anywhere;
+}
+
+.sum > div:first-child {
+  border-top: 0;
+}
+
+.sum > .total {
+  align-items: center;
+  border-top: var(--linea-tratto) solid var(--inchiostro);
+}

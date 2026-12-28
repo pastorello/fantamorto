@@ -19,7 +19,7 @@ export default async function PlayerPage({ params }: PageProps<"/leghe/[id]/gioc
   if (!league || !player || league.adminId !== viewer.id || player.isAdmin) notFound();
 
   return (
-    <Screen title={it.player.title} back={`/leghe/${id}`}>
+    <Screen title={it.player.title} back={hasStarted(league.phase) ? `/leghe/${id}/regole` : `/leghe/${id}`}>
       <h2 className="titolo">{player.name}</h2>
       {!hasStarted(league.phase) && (
         <section className={stack.group}>

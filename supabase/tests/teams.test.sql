@@ -130,7 +130,7 @@ select is_empty($$select public.taken_people(pg_temp.league(), array['Q900000001
 
 -- Dopo l'avvio.
 reset role;
-update public.leagues set phase = 'running' where id = pg_temp.league();
+update public.leagues set phase = 'running', started_on = current_date where id = pg_temp.league();
 select pg_temp.act_as(2);
 select throws_ok($$select public.remove_pick(pg_temp.league(), 'Q900000001')$$, 'P0001', 'already_started',
   'dopo l''avvio la squadra è bloccata');

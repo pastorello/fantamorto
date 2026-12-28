@@ -1,0 +1,31 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--linea-tratto) solid var(--inchiostro);
+  background: var(--carta-alta);
+}
+
+.bar a {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--passo-2) 0;
+  color: var(--inchiostro-tenue);
+  text-decoration: none;
+}
+
+.bar a[aria-current] {
+  background: var(--viola);
+  color: var(--su-viola);
+}
+
+.bar a:focus-visible {
+  outline-offset: -5px;
+}
+
+.bar a[aria-current]:focus-visible {
+  outline-color: var(--su-viola);
+}

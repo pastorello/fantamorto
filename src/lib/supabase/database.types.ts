@@ -5,7 +5,65 @@ export type Database = {
   
   "public": {
           Tables: {
-            "league_bonuses": {
+            "death_events": {
+                  Row: {
+                    "decided_at": string | null,"decided_by": string | null,"died_on": string | null,"id": string,"league_id": string,"person_id": string,"proposed_at": string,"source_url": string | null,"status": Database["public"]['Enums']["death_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "decided_at"?: string | null,"decided_by"?: string | null,"died_on"?: string | null,"id"?: string,"league_id": string,"person_id": string,"proposed_at"?: string,"source_url"?: string | null,"status"?: Database["public"]['Enums']["death_status"]
+                  }
+                  Update: {
+                    "decided_at"?: string | null,"decided_by"?: string | null,"died_on"?: string | null,"id"?: string,"league_id"?: string,"person_id"?: string,"proposed_at"?: string,"source_url"?: string | null,"status"?: Database["public"]['Enums']["death_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "death_events_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "death_events_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "death_events_person_id_fkey"
+      columns: ["person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_bonuses": {
+                  Row: {
+                    "bonus_id": string,"event_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bonus_id": string,"event_id": string
+                  }
+                  Update: {
+                    "bonus_id"?: string,"event_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_bonuses_bonus_id_fkey"
+      columns: ["bonus_id"]
+isOneToOne: false
+      referencedRelation: "league_bonuses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_bonuses_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "death_events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"league_bonuses": {
                   Row: {
                     "id": string,"league_id": string,"name": string,"points": number,"position": number
                   }
@@ -45,6 +103,38 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"league_log": {
+                  Row: {
+                    "author_id": string | null,"automatic": boolean,"details": NonNullable<Json>,"happened_at": string,"id": number,"kind": string,"league_id": string,"person_id": string | null,"reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"automatic": boolean,"details"?: NonNullable<Json>,"happened_at"?: string,"id"?: never,"kind": string,"league_id": string,"person_id"?: string | null,"reason"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string | null,"automatic"?: boolean,"details"?: NonNullable<Json>,"happened_at"?: string,"id"?: never,"kind"?: string,"league_id"?: string,"person_id"?: string | null,"reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_log_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "league_log_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "league_log_person_id_fkey"
+      columns: ["person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"league_rules": {
                   Row: {
                     "author_id": string | null,"captain_doubles": boolean,"created_at": string,"ends_on": string,"fixed_points": number | null,"league_id": string,"names_per_team": number,"reason": string | null,"repeated_names": boolean,"starts_on": string,"version": number
@@ -73,14 +163,14 @@ isOneToOne: false
                   ]
                 },"leagues": {
                   Row: {
-                    "admin_id": string,"created_at": string,"id": string,"name": string,"phase": Database["public"]['Enums']["league_phase"],"updated_at": string
+                    "admin_id": string,"created_at": string,"id": string,"name": string,"phase": Database["public"]['Enums']["league_phase"],"started_on": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_id": string,"created_at"?: string,"id"?: string,"name": string,"phase"?: Database["public"]['Enums']["league_phase"],"updated_at"?: string
+                    "admin_id": string,"created_at"?: string,"id"?: string,"name": string,"phase"?: Database["public"]['Enums']["league_phase"],"started_on"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "admin_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"phase"?: Database["public"]['Enums']["league_phase"],"updated_at"?: string
+                    "admin_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"phase"?: Database["public"]['Enums']["league_phase"],"started_on"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -183,6 +273,9 @@ isOneToOne: false
 "choose_captain":
 { Args: { "p_league": string,"p_person": string }; Returns: undefined
                            },
+"confirm_death":
+{ Args: { "p_bonuses": (string)[],"p_died_on": string,"p_event": string }; Returns: undefined
+                           },
 "create_league":
 { Args: { "p_bonuses": Json,"p_captain_doubles": boolean,"p_ends_on": string,"p_fixed_points": number,"p_name": string,"p_names_per_team": number,"p_repeated_names": boolean,"p_starts_on": string }; Returns: string
                            },
@@ -202,8 +295,27 @@ isOneToOne: false
               "display_name": string,"is_admin": boolean,"names_chosen": number,"player_id": string,"ready": boolean
             }[]
                            },
+"league_points":
+{ Args: { "p_league": string }; Returns: {
+              "age": number,"base": number,"bonus": number,"captain": boolean,"died_on": string,"event_id": string,"person_id": string,"player_id": string,"points": number
+            }[]
+                           },
+"league_standings":
+{ Args: { "p_league": string }; Returns: {
+              "deaths": number,"display_name": string,"place": number,"player_id": string,"points": number
+            }[]
+                           },
 "open_enrollment":
 { Args: { "p_league": string }; Returns: undefined
+                           },
+"people_to_check":
+{ Args: { "p_secret": string }; Returns: string[]
+                           },
+"record_checks":
+{ Args: { "p_people": Json,"p_secret": string }; Returns: undefined
+                           },
+"reject_death":
+{ Args: { "p_event": string }; Returns: undefined
                            },
 "remove_pick":
 { Args: { "p_league": string,"p_person": string }; Returns: undefined
@@ -214,8 +326,14 @@ isOneToOne: false
 "renew_invite":
 { Args: { "p_league": string }; Returns: undefined
                            },
+"report_death":
+{ Args: { "p_bonuses": (string)[],"p_died_on": string,"p_league": string,"p_person": string,"p_source": string }; Returns: string
+                           },
 "save_person":
 { Args: { "p_person": Json,"p_secret": string }; Returns: undefined
+                           },
+"start_league":
+{ Args: { "p_league": string }; Returns: undefined
                            },
 "taken_people":
 { Args: { "p_league": string,"p_people": (string)[] }; Returns: string[]
@@ -228,7 +346,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "league_phase": "preparation"|"enrollment"|"running"|"finished"
+            "death_status": "proposed"|"confirmed"|"rejected"|"cancelled"|"withdrawn","league_phase": "preparation"|"enrollment"|"running"|"finished"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -344,7 +462,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "league_phase": ["preparation", "enrollment", "running", "finished"]
+            "death_status": ["proposed", "confirmed", "rejected", "cancelled", "withdrawn"],"league_phase": ["preparation", "enrollment", "running", "finished"]
           }
         }
 } as const

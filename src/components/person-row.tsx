@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { it } from "@/messages/it";
 import { CaptainLabel } from "./captain-label";
@@ -10,15 +11,23 @@ type Props = {
   isCaptain?: boolean;
   /** Spenta: non si può scegliere, e `detail` spiega perché. A lutto: decesso confermato. */
   look?: "off" | "mourning";
+  /** Tutta la riga porta qui. */
+  href?: string;
   children?: ReactNode;
 };
 
 /** Un personaggio, in squadra o nella ricerca. */
-export function PersonRow({ name, detail, points, isCaptain, look, children }: Props) {
+export function PersonRow({ name, detail, points, isCaptain, look, href, children }: Props) {
   return (
     <li className={`${styles.row} ${look ? styles[look] : ""}`}>
       <div className={styles.texts}>
-        <span className="nome">{name}</span>
+        {href ? (
+          <Link href={href} className={`nome ${styles.link}`}>
+            {name}
+          </Link>
+        ) : (
+          <span className="nome">{name}</span>
+        )}
         <span className={`dettaglio ${styles.detail}`}>{detail}</span>
         {isCaptain && <CaptainLabel />}
       </div>
@@ -32,6 +41,8 @@ export function PersonRow({ name, detail, points, isCaptain, look, children }: P
   );
 }
 
-export function PersonRows({ children }: { children: ReactNode }) {
-  return <ul className={styles.rows}>{children}</ul>;
+/** `ordered` quando l'ordine è la notizia, come in classifica. */
+export function PersonRows({ ordered, children }: { ordered?: boolean; children: ReactNode }) {
+  const List = ordered ? "ol" : "ul";
+  return <List className={styles.rows}>{children}</List>;
 }

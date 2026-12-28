@@ -28,3 +28,8 @@ export function formatDate(date: string): string {
     new Date(`${date}T00:00:00Z`),
   );
 }
+
+/** «Agnese, Lucia e Renzo». */
+export function formatList(items: string[]): string {
+  return new Intl.ListFormat("it-IT").format(items);
+}

@@ -1,0 +1,37 @@
+.manifesto {
+  display: grid;
+  justify-items: center;
+  gap: var(--passo-3);
+  padding: var(--passo-8) var(--passo-6);
+  border: var(--linea-lutto) solid var(--manifesto-inchiostro);
+  outline: var(--linea-filo) solid var(--manifesto-inchiostro);
+  outline-offset: -14px;
+  background: var(--manifesto);
+  box-shadow: 0 0 0 2px var(--manifesto);
+  color: var(--manifesto-inchiostro);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.manifesto > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.date {
+  color: var(--manifesto-tenue);
+}
+
+.announce {
+  display: grid;
+  gap: var(--passo-1);
+  width: 100%;
+  padding-top: var(--passo-3);
+  border-top: var(--linea-filo) solid var(--manifesto-inchiostro);
+}
+
+.manifesto a {
+  display: inline-block;
+  padding: var(--passo-2) 0;
+  color: inherit;
+}

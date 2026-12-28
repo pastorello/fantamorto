@@ -1,0 +1,20 @@
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--passo-3);
+  min-height: var(--passo-12);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.checkbox input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--viola);
+}
+
+.note {
+  margin-left: auto;
+}

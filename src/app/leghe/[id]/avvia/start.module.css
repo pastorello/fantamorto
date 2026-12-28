@@ -1,0 +1,6 @@
+.effects {
+  display: grid;
+  gap: var(--passo-2);
+  padding-left: var(--passo-4);
+  list-style: square;
+}

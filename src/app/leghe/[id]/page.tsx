@@ -16,6 +16,7 @@ import { teamProgress } from "@/features/teams/progress";
 import { formatDate } from "@/lib/dates";
 import { it } from "@/messages/it";
 import styles from "./league.module.css";
+import { Standings } from "./standings";
 
 export async function generateMetadata({ params }: PageProps<"/leghe/[id]">): Promise<Metadata> {
   return { title: (await getLeague((await params).id))?.name };
@@ -26,6 +27,7 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
   const viewer = await requirePlayer(`/leghe/${id}`);
   const league = await getLeague(id);
   if (!league) notFound();
+  if (hasStarted(league.phase)) return <Standings league={league} viewerId={viewer.id} />;
   const isAdmin = league.adminId === viewer.id;
 
   return (
@@ -33,7 +35,7 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
       <div className={styles.heading}>
         <h2 className="titolo">{league.name}</h2>
         <p className={`azione ${styles.phase}`}>{it.phases[league.phase]}</p>
-        {!hasStarted(league.phase) && <p>{it.league.startsOn(formatDate(league.rules.startsOn))}</p>}
+        <p>{it.league.startsOn(formatDate(league.rules.startsOn))}</p>
       </div>
       {isAdmin && league.phase === "preparation" && (
         <section className={stack.group}>
@@ -46,10 +48,19 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
       {isAdmin && league.phase === "enrollment" && <Invite league={league} />}
       {league.phase === "enrollment" && <MyTeam league={league} viewerId={viewer.id} />}
       <Players league={league} viewerId={viewer.id} />
+      {isAdmin && league.phase === "enrollment" && (
+        <section className={stack.group}>
+          <h2 className="titoletto">{it.league.startTitle}</h2>
+          <p>{it.league.startText}</p>
+          <ButtonLink href={`/leghe/${id}/avvia`} variant="secondary" wide>
+            {it.league.start}
+          </ButtonLink>
+        </section>
+      )}
       <section className={stack.group}>
         <h2 className="titoletto">{it.league.rules}</h2>
         <RulesList rules={league.rules} />
-        {isAdmin && !hasStarted(league.phase) && (
+        {isAdmin && (
           <ButtonLink href={`/leghe/${id}/regole`} variant="secondary" wide>
             {it.league.editRules}
           </ButtonLink>

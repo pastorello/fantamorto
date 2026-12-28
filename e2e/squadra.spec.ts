@@ -9,7 +9,8 @@ async function find(page: Page, text: string) {
 async function add(page: Page, text: string, name = text) {
   await find(page, text);
   await page.getByRole("button", { name: `Aggiungi ${name}`, exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Già nella tua squadra");
+  const row = page.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+  await expect(row).toContainText("Già nella tua squadra");
 }
 
 async function createWithRules(page: Page, name: string, change: () => Promise<void>) {
@@ -42,7 +43,7 @@ test("due giocatori completano la squadra e chi amministra vede solo quanti nomi
   // Chi è morto, minorenne o senza giorno di nascita si vede ma non si sceglie.
   await find(page, "abbondio");
   await expect(page.getByRole("button", { name: /^Aggiungi / })).toHaveCount(1);
-  await expect(page.getByRole("listitem").filter({ hasText: "Ludovico" })).toContainText("è già morto");
+  await expect(page.getByRole("listitem").filter({ hasText: "Ludovico" })).toContainText("non è più in vita");
   await expect(page.getByRole("listitem").filter({ hasText: "Menico" })).toContainText("non ha ancora 18 anni");
   await expect(page.getByRole("listitem").filter({ hasText: "Tonio" })).toContainText("il giorno di nascita non è certo");
   await expect(page.getByRole("link", { name: "Dati di Wikidata" })).toBeVisible();

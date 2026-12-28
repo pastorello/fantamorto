@@ -1,0 +1,30 @@
+.card {
+  display: grid;
+  gap: var(--passo-4);
+  min-width: 0;
+  padding: var(--passo-4);
+  border: var(--linea-tratto) solid var(--inchiostro);
+  background: var(--lumino-velo);
+  overflow-wrap: anywhere;
+}
+
+.source {
+  display: inline-block;
+  padding: var(--passo-3) 0;
+  color: inherit;
+}
+
+.form {
+  display: grid;
+  gap: var(--passo-4);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--passo-2);
+}
+
+.buttons button {
+  padding-inline: var(--passo-2);
+}

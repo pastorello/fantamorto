@@ -88,7 +88,7 @@ select is((select count(*) from public.leagues), 1::bigint, 'una creazione rifiu
 
 -- Nessuno scrive senza passare dalle funzioni
 select throws_ok($$insert into public.leagues (name, admin_id) values ('X X', auth.uid())$$, '42501', null, 'niente insert su leagues');
-select throws_ok($$update public.leagues set phase = 'running'$$, '42501', null, 'niente update su leagues');
+select throws_ok($$update public.leagues set phase = 'running', started_on = current_date$$, '42501', null, 'niente update su leagues');
 select throws_ok($$delete from public.leagues$$, '42501', null, 'niente delete su leagues');
 select throws_ok($$update public.league_rules set names_per_team = 3$$, '42501', null, 'niente update su league_rules');
 select throws_ok($$delete from public.league_bonuses$$, '42501', null, 'niente delete su league_bonuses');
@@ -180,7 +180,7 @@ select is_empty('select * from public.leagues', 'chi √® stato tolto non vede pi√
 
 reset role;
 insert into public.memberships values (pg_temp.league(), '00000000-0000-0000-0000-000000000002');
-update public.leagues set phase = 'running' where id = pg_temp.league();
+update public.leagues set phase = 'running', started_on = current_date where id = pg_temp.league();
 insert into note select 'code2', code from public.league_invites where league_id = pg_temp.league();
 
 select pg_temp.act_as(1);

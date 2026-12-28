@@ -40,3 +40,19 @@ export async function getTaken(leagueId: string, ids: string[]): Promise<Set<str
   if (error) throw new Error(`Controllo dei nomi presi non riuscito: ${error.code}`);
   return new Set(data);
 }
+
+/** Tutti i nomi in gioco dopo l'avvio, con chi li ha scelti. */
+export async function getAllPicks(leagueId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("picks")
+    .select("player_id, is_captain, people (id, name)")
+    .eq("league_id", leagueId);
+  if (error) throw new Error(`Lettura delle squadre non riuscita: ${error.code}`);
+  return data.map(({ player_id, is_captain, people }) => ({
+    playerId: player_id,
+    isCaptain: is_captain,
+    personId: people.id,
+    name: people.name,
+  }));
+}
