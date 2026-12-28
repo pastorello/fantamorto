@@ -4,12 +4,14 @@ import type { AuthError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
+import { destinationAfterSignIn } from "@/features/leagues/pending-invite";
 import { safePath, withNext } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
 import { emailSignInEnabled } from "./email-sign-in";
 import { forgetPendingEmail, getPendingEmail, rememberPendingEmail } from "./pending-email";
 import { parseCode, parseEmail } from "./validation";
+import { getViewer } from "./viewer";
 
 function sendError(error: AuthError): string {
   if (error.status === 429) return it.errors.tooMany;
@@ -60,7 +62,8 @@ export async function verifyCode(_: FormState, form: FormData): Promise<FormStat
   }
 
   await forgetPendingEmail();
-  redirect(safePath(form.get("next")));
+  const viewer = await getViewer();
+  redirect(await destinationAfterSignIn(safePath(form.get("next")), Boolean(viewer?.displayName)));
 }
 
 export async function signInWithGoogle(form: FormData) {

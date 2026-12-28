@@ -40,6 +40,8 @@
 }
 
 .text {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--passo-12);
   padding: 0;
   border: 0;

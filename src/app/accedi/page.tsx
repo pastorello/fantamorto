@@ -15,6 +15,12 @@ import { it } from "@/messages/it";
 
 export const metadata: Metadata = { title: it.signIn.title };
 
+function leadFor(next: string, withEmail: boolean): string {
+  if (next === "/leghe/nuova") return it.signIn.leadCreate;
+  if (next.startsWith("/invito/")) return it.signIn.leadInvite;
+  return withEmail ? it.signIn.lead : it.signIn.leadGoogle;
+}
+
 export default async function SignInPage({ searchParams }: PageProps<"/accedi">) {
   const params = await searchParams;
   const next = safePath(params.next);
@@ -24,7 +30,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/accedi">)
 
   return (
     <Screen title={it.signIn.title} back="/">
-      <p>{withEmail ? it.signIn.lead : it.signIn.leadGoogle}</p>
+      <p>{leadFor(next, withEmail)}</p>
       {withEmail && <EmailForm next={next} />}
       <form action={signInWithGoogle} className={stack.group}>
         {withEmail && <p className="tenue">{it.signIn.or}</p>}

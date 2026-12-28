@@ -1,0 +1,25 @@
+.heading {
+  display: grid;
+  gap: var(--passo-2);
+  overflow-wrap: anywhere;
+}
+
+.heading p {
+  color: var(--cipresso);
+}
+
+.code {
+  display: grid;
+  gap: var(--passo-2);
+  padding: var(--passo-6) var(--passo-4);
+  background: var(--viola-velo);
+  text-align: center;
+}
+
+.characters {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}

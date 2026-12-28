@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/action-button";
+import { ButtonLink } from "@/components/button";
+import rows from "@/components/rows.module.css";
+import { Screen } from "@/components/screen";
+import stack from "@/components/stack.module.css";
+import { requirePlayer } from "@/features/auth/viewer";
+import { disableInvite, openEnrollment, renewInvite } from "@/features/leagues/actions";
+import { formatInviteCode } from "@/features/leagues/invite-code";
+import { hasStarted } from "@/features/leagues/phase";
+import { getLeague, type League } from "@/features/leagues/queries";
+import { RulesList } from "@/features/leagues/rules-list";
+import { ShareInvite } from "@/features/leagues/share-invite";
+import { it } from "@/messages/it";
+import styles from "./league.module.css";
+
+export async function generateMetadata({ params }: PageProps<"/leghe/[id]">): Promise<Metadata> {
+  return { title: (await getLeague((await params).id))?.name };
+}
+
+export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
+  const { id } = await params;
+  const viewer = await requirePlayer(`/leghe/${id}`);
+  const league = await getLeague(id);
+  if (!league) notFound();
+  const isAdmin = league.adminId === viewer.id;
+
+  return (
+    <Screen title={it.league.title} back="/">
+      <div className={styles.heading}>
+        <h2 className="titolo">{league.name}</h2>
+        <p className="azione">{it.phases[league.phase]}</p>
+      </div>
+      {isAdmin && league.phase === "preparation" && (
+        <section className={stack.group}>
+          <p>{it.league.openText}</p>
+          <ActionButton action={openEnrollment.bind(null, id)} wide>
+            {it.league.open}
+          </ActionButton>
+        </section>
+      )}
+      {isAdmin && league.phase === "enrollment" && <Invite league={league} />}
+      {!hasStarted(league.phase) && !isAdmin && <p>{it.league.welcome}</p>}
+      <Players league={league} viewerId={viewer.id} />
+      <section className={stack.group}>
+        <h2 className="titoletto">{it.league.rules}</h2>
+        <RulesList rules={league.rules} />
+        {isAdmin && !hasStarted(league.phase) && (
+          <ButtonLink href={`/leghe/${id}/regole`} variant="secondary" wide>
+            {it.league.editRules}
+          </ButtonLink>
+        )}
+      </section>
+    </Screen>
+  );
+}
+
+function Invite({ league: { id, name, inviteCode } }: { league: League }) {
+  if (!inviteCode) {
+    return (
+      <section className={stack.form}>
+        <div className={stack.group}>
+          <h2 className="titoletto">{it.invite.offTitle}</h2>
+          <p>{it.invite.offText}</p>
+        </div>
+        <ActionButton action={renewInvite.bind(null, id)} wide>
+          {it.invite.renew}
+        </ActionButton>
+      </section>
+    );
+  }
+
+  const code = formatInviteCode(inviteCode);
+  return (
+    <section className={stack.form}>
+      <div className={styles.code}>
+        <h2 className="dettaglio">{it.invite.code}</h2>
+        <p className={styles.characters}>{code}</p>
+      </div>
+      <ShareInvite league={name} path={`/invito/${code}`} code={code} />
+      <div>
+        <ActionButton action={disableInvite.bind(null, id)} variant="text">
+          {it.invite.disable}
+        </ActionButton>
+        <p className="dettaglio tenue">{it.invite.disableHint}</p>
+      </div>
+    </section>
+  );
+}
+
+function Players({ league, viewerId }: { league: League; viewerId: string }) {
+  const isAdmin = league.adminId === viewerId;
+  return (
+    <section className={stack.group}>
+      <h2 className="titoletto">{it.league.players}</h2>
+      <ul className={rows.rows}>
+        {league.players.map((player) => {
+          const status = player.ready ? it.league.ready : it.league.notReady;
+          return (
+            <li key={player.id} className={rows.row}>
+              <span className={rows.main}>
+                <span className="nome">
+                  {player.id === viewerId ? it.league.you(player.name) : player.name}
+                </span>
+                <span className="dettaglio tenue">
+                  {player.isAdmin ? it.league.adminStatus(status) : status}
+                </span>
+              </span>
+              {isAdmin && !player.isAdmin && (
+                <ButtonLink
+                  href={`/leghe/${league.id}/giocatori/${player.id}`}
+                  variant="text"
+                  aria-label={it.league.managePlayer(player.name)}
+                >
+                  {it.league.manage}
+                </ButtonLink>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {!hasStarted(league.phase) && <p className="dettaglio tenue">{it.league.hidden}</p>}
+    </section>
+  );
+}

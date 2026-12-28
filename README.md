@@ -2,7 +2,7 @@
 
 Web app per giocare al fantamorto in leghe private tra amici. Next.js, React e Supabase.
 
-Stato: tappa 1 di 6, la base. Si entra, si sceglie un nome e si esce. Leghe e squadre arrivano con le prossime tappe.
+Stato: tappa 2 di 6, la lega. Si crea una lega con le sue regole e si invitano gli amici con un codice o un link. Le squadre arrivano con la prossima tappa.
 
 ## Avviarla sul proprio computer
 

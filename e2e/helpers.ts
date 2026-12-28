@@ -25,3 +25,30 @@ export async function signIn(page: Page, email: string, count = 1) {
   await page.getByLabel("Codice di 6 cifre").fill(await readCode(email, count));
   await page.getByRole("button", { name: "Entra" }).click();
 }
+
+/** Una persona nuova, con il suo account e il suo nome, sulla pagina iniziale. */
+export async function register(page: Page, name: string) {
+  await page.goto("/accedi");
+  await signIn(page, newEmail());
+  await page.getByLabel("Il tuo nome").fill(name);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await expect(page.getByRole("heading", { name: `Ciao, ${name}` })).toBeVisible();
+}
+
+export async function createLeague(page: Page, name: string) {
+  await page.goto("/leghe/nuova");
+  await page.getByLabel("Nome della lega").fill(name);
+  await page.getByRole("button", { name: "Crea la lega" }).click();
+  await expect(page.getByText("In preparazione")).toBeVisible();
+}
+
+export async function openEnrollment(page: Page): Promise<string> {
+  await page.getByRole("button", { name: "Apri le iscrizioni" }).click();
+  return readInviteCode(page);
+}
+
+export async function readInviteCode(page: Page): Promise<string> {
+  const code = page.getByText(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+  await expect(code).toBeVisible();
+  return code.innerText();
+}

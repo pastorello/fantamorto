@@ -4,7 +4,7 @@ import { newEmail, readCode, signIn } from "./helpers";
 test("entra, sceglie un nome, lo cambia, esce e rientra", async ({ page }) => {
   const email = newEmail();
   await page.goto("/");
-  await page.getByRole("link", { name: "Entra per giocare" }).click();
+  await page.getByRole("link", { name: "Ho già un account" }).click();
   await signIn(page, email);
 
   await expect(page.getByRole("heading", { name: "Come ti chiami?" })).toBeVisible();
@@ -20,7 +20,7 @@ test("entra, sceglie un nome, lo cambia, esce e rientra", async ({ page }) => {
   await page.getByRole("button", { name: "Salva il nome" }).click();
   await expect(page.getByText("Nome salvato.")).toBeVisible();
   await page.getByRole("button", { name: "Esci" }).click();
-  await expect(page.getByRole("link", { name: "Entra per giocare" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ho già un account" })).toBeVisible();
 
   await page.goto("/profilo");
   await expect(page).toHaveURL("/accedi?next=%2Fprofilo");

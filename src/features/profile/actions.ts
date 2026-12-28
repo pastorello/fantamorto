@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-state";
 import { getViewer } from "@/features/auth/viewer";
+import { destinationAfterSignIn } from "@/features/leagues/pending-invite";
 import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { it } from "@/messages/it";
@@ -31,7 +32,7 @@ async function saveName(form: FormData): Promise<FormState> {
 export async function chooseName(_: FormState, form: FormData): Promise<FormState> {
   const state = await saveName(form);
   if (state.error) return state;
-  redirect(safePath(form.get("next")));
+  redirect(await destinationAfterSignIn(safePath(form.get("next")), true));
 }
 
 export async function changeName(_: FormState, form: FormData): Promise<FormState> {
