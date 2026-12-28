@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
 import { ButtonLink } from "@/components/button";
 import rows from "@/components/rows.module.css";
@@ -7,6 +7,7 @@ import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { requirePlayer } from "@/features/auth/viewer";
 import { startLeague } from "@/features/leagues/actions";
+import { hasStarted } from "@/features/leagues/phase";
 import { getLeague } from "@/features/leagues/queries";
 import { formatDate, todayInRome } from "@/lib/dates";
 import { it } from "@/messages/it";
@@ -18,6 +19,7 @@ export default async function StartPage({ params }: PageProps<"/leghe/[id]/avvia
   const { id } = await params;
   const viewer = await requirePlayer(`/leghe/${id}/avvia`);
   const league = await getLeague(id);
+  if (league && hasStarted(league.phase)) redirect(`/leghe/${id}`);
   if (league?.phase !== "enrollment" || league.adminId !== viewer.id) notFound();
 
   const { namesPerTeam, startsOn } = league.rules;
@@ -36,7 +38,7 @@ export default async function StartPage({ params }: PageProps<"/leghe/[id]/avvia
                 <span className={`nome ${rows.main}`}>
                   {player.id === viewer.id ? it.league.you(player.name) : player.name}
                 </span>
-                <span>{it.team.count(player.namesChosen ?? 0, namesPerTeam)}</span>
+                <span className={styles.count}>{it.team.count(player.namesChosen ?? 0, namesPerTeam)}</span>
               </li>
             ))}
           </ul>

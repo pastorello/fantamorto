@@ -3,6 +3,7 @@ import { ActionButton } from "@/components/action-button";
 import { ButtonLink } from "@/components/button";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
+import { getViewer } from "@/features/auth/viewer";
 import { acceptInvite } from "@/features/leagues/actions";
 import { parseInviteCode } from "@/features/leagues/invite-code";
 import { getInvite } from "@/features/leagues/queries";
@@ -34,6 +35,11 @@ export default async function InvitePage({ params }: PageProps<"/invito/[code]">
           <h2 className="titolo">{it.invite.goneTitle}</h2>
           <p>{it.invite.goneText}</p>
         </div>
+        {(await getViewer()) && (
+          <ButtonLink href="/" wide>
+            {it.invite.yourLeagues}
+          </ButtonLink>
+        )}
         <ButtonLink href="/codice" variant="secondary" wide>
           {it.home.enterCode}
         </ButtonLink>

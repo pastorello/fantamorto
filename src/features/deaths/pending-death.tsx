@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
 import { Field } from "@/components/field";
+import { Illustration } from "@/components/illustration";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { useForm } from "@/components/use-form";
 import type { SavedBonus } from "@/features/leagues/rules";
 import { it } from "@/messages/it";
 import { decideDeath } from "./actions";
@@ -23,12 +24,15 @@ type Props = {
 };
 
 export function PendingDeath({ leagueId, eventId, name, detail, deadline, source, dates, bonuses }: Props) {
-  const [state, action] = useActionState(decideDeath.bind(null, leagueId, eventId), {});
+  const { state, pending, form } = useForm(decideDeath.bind(null, leagueId, eventId), {});
   return (
     <section className={styles.card} aria-labelledby={`decesso-${eventId}`}>
-      <div>
-        <h2 className="titoletto">{it.pending.title}</h2>
-        <p className="dettaglio">{deadline}</p>
+      <div className={styles.heading}>
+        <Illustration name="lumino" size={64} />
+        <div>
+          <h2 className="titoletto">{it.pending.title}</h2>
+          <p className="dettaglio">{deadline}</p>
+        </div>
       </div>
       <div>
         <h3 className="nome" id={`decesso-${eventId}`}>
@@ -39,15 +43,15 @@ export function PendingDeath({ leagueId, eventId, name, detail, deadline, source
           {source.label}
         </a>
       </div>
-      <form action={action} className={styles.form}>
+      <form {...form} className={styles.form}>
         {dates && <Field label={it.pending.dateLabel} name="diedOn" type="date" {...dates} />}
         <BonusChoices bonuses={bonuses} />
         <FormMessage error={state.error} />
         <div className={styles.buttons}>
-          <SubmitButton variant="secondary" name="decision" value="reject">
+          <SubmitButton variant="secondary" name="decision" value="reject" pending={pending}>
             {it.pending.reject}
           </SubmitButton>
-          <SubmitButton name="decision" value="confirm">
+          <SubmitButton name="decision" value="confirm" pending={pending}>
             {it.pending.confirm}
           </SubmitButton>
         </div>

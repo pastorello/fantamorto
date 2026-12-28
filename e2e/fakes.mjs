@@ -27,6 +27,12 @@ put({ id: "Q800000010", name: "Ludovico Abbondio", born: "1861-03-07", died: "19
 put({ id: "Q800000011", name: "Menico Abbondio", born: "2018-04-02", description: "ragazzo" });
 put({ id: "Q800000012", name: "Tonio Abbondio", born: "1960", description: "contadino" });
 
+// Cinque con lo stesso cognome intero: bastano perché l'app non cerchi anche chi lo ha solo come inizio.
+put({ id: "Q800000020", name: "Egidia Sfrondatini", born: "1950-01-01", description: "cugina di campagna" });
+for (const [i, name] of ["Ambrogio", "Clotilde", "Fermo", "Gertrude", "Orsola"].entries()) {
+  put({ id: `Q80000002${i + 1}`, name: `${name} Sfrondati`, born: "1955-01-01", description: "nobile" });
+}
+
 const item = (id) => ({ snaktype: "value", datavalue: { type: "wikibase-entityid", value: { "entity-type": "item", id } } });
 /** «1942» è una data di cui si sa solo l'anno. */
 const time = (date) => ({
@@ -66,11 +72,11 @@ function entity(id) {
 
 const words = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-function search(query) {
-  const wanted = words(query.replace(/haswbstatement:\S+/, ""));
-  return [...people.values()]
-    .filter(({ name }) => wanted.every((word) => words(name).some((one) => one.startsWith(word))))
-    .map(({ id }) => ({ ns: 0, title: id }));
+/** Parole intere, oppure con `partial` basta l'inizio dell'ultima, come nei suggerimenti veri. */
+function search(text, partial) {
+  const wanted = words(text);
+  const matches = (one, i) => (word) => word === one || (partial && i === wanted.length - 1 && word.startsWith(one));
+  return [...people.values()].filter(({ name }) => wanted.every((one, i) => words(name).some(matches(one, i))));
 }
 
 const emails = [];
@@ -106,12 +112,15 @@ createServer(async (request, response) => {
     const ids = params.get("ids").split("|");
     return send(200, { entities: Object.fromEntries(ids.map((id) => [id, entity(id)])), success: 1 });
   }
-  const query = params.get("srsearch") ?? "";
+  if (params.get("action") === "wbsearchentities") {
+    return send(200, { search: search(params.get("search"), true).map(({ id }) => ({ id })), success: 1 });
+  }
+  const query = (params.get("srsearch") ?? "").replace(/ haswbstatement:\S+/, "");
   // «Peste» trova sempre Wikidata occupata. «Galdino» solo la prima volta, per un secondo.
   if (/peste/i.test(query)) return send(429, {}, { "retry-after": "60" });
   if (/galdino/i.test(query) && !slowedDown.has(query)) {
     slowedDown.add(query);
     return send(429, {}, { "retry-after": "1" });
   }
-  return send(200, { batchcomplete: true, query: { search: search(query) } });
+  return send(200, { batchcomplete: true, query: { search: search(query).map(({ id }) => ({ ns: 0, title: id })) } });
 }).listen(3002);

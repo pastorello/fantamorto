@@ -1,15 +1,18 @@
+import { Illustration } from "@/components/illustration";
 import { Medallion } from "@/components/medallion";
 import stack from "@/components/stack.module.css";
 import { it } from "@/messages/it";
 import styles from "./podium.module.css";
 
 type Player = { id: string; name: string; place: number; points: number };
+type Props = { title: string; note: string; players: Player[]; isFinal: boolean };
 
 /** I primi tre posti. Chi è pari sta sullo stesso gradino, chi non ha punti non sale. */
-export function Podium({ title, note, players }: { title: string; note: string; players: Player[] }) {
+export function Podium({ title, note, players, isFinal }: Props) {
   const winners = players.filter(({ place, points }) => place <= 3 && points > 0);
   return (
     <section className={stack.group}>
+      {isFinal && <Illustration name="cipresso" />}
       <h2 className="titoletto">{title}</h2>
       <p className="tenue">{note}</p>
       {winners.length === 0 ? (

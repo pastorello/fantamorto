@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { Button } from "@/components/button";
+import { useState } from "react";
 import { Field } from "@/components/field";
 import { FormMessage } from "@/components/form-message";
 import rows from "@/components/rows.module.css";
 import stack from "@/components/stack.module.css";
+import { SubmitButton } from "@/components/submit-button";
+import { useForm } from "@/components/use-form";
 import { it } from "@/messages/it";
 import type { ChangeRulesState, PreviewRow } from "./actions";
 import { BonusFields } from "./bonus-fields";
@@ -20,22 +21,15 @@ type Props = {
 
 /** Cambio delle regole a lega avviata: prima l'anteprima della classifica, poi il motivo e il salvataggio. */
 export function ChangeRulesForm({ action, rules }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, form } = useForm(action, {});
   // L'anteprima vale solo per le regole con cui è stata chiesta.
   const [staleState, setStaleState] = useState<ChangeRulesState>();
   const isFresh = state !== staleState;
   const preview = isFresh ? state.preview : undefined;
   const text = it.change;
 
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const { submitter } = event.nativeEvent as SubmitEvent;
-    const form = new FormData(event.currentTarget, submitter);
-    startTransition(() => formAction(form));
-  }
-
   return (
-    <form action={formAction} onSubmit={send} className={styles.form} noValidate>
+    <form {...form} className={styles.form}>
       <div className={styles.form} onChange={() => setStaleState(state)}>
         <section className={stack.form}>
           <ScoringFields rules={rules} error={state.errors?.fixedPoints} />
@@ -69,18 +63,18 @@ export function ChangeRulesForm({ action, rules }: Props) {
           />
           <p className="dettaglio tenue">{text.reasonHint}</p>
           <FormMessage error={state.error} />
-          <Button type="submit" name="intent" value="save" wide disabled={pending}>
-            {pending ? it.common.wait : text.save}
-          </Button>
+          <SubmitButton name="intent" value="save" wide pending={pending}>
+            {text.save}
+          </SubmitButton>
         </section>
       ) : (
         <div className={stack.group}>
           <FormMessage
             error={isFresh ? (state.error ?? (state.errors && it.errors.checkForm)) : undefined}
           />
-          <Button type="submit" name="intent" value="preview" wide disabled={pending}>
-            {pending ? it.common.wait : text.preview}
-          </Button>
+          <SubmitButton name="intent" value="preview" wide pending={pending}>
+            {text.preview}
+          </SubmitButton>
         </div>
       )}
     </form>

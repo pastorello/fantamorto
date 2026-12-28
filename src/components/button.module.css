@@ -32,7 +32,7 @@
   width: 100%;
 }
 
-.button:disabled {
+.button[aria-disabled="true"] {
   background: var(--carta-ombra);
   border-color: var(--carta-ombra);
   color: var(--inchiostro-tenue);
@@ -53,7 +53,7 @@
   cursor: pointer;
 }
 
-.text:disabled {
+.text[aria-disabled="true"] {
   color: var(--inchiostro-tenue);
 }
 
@@ -71,6 +71,6 @@
   cursor: pointer;
 }
 
-.icon:disabled {
+.icon[aria-disabled="true"] {
   color: var(--inchiostro-tenue);
 }

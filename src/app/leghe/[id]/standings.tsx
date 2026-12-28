@@ -1,4 +1,5 @@
 import { ActionButton } from "@/components/action-button";
+import { Illustration } from "@/components/illustration";
 import { LeagueBar } from "@/components/league-bar";
 import { PersonRow, PersonRows } from "@/components/person-row";
 import { PlayerRow } from "@/components/player-row";
@@ -46,6 +47,7 @@ export async function Standings({ league, viewerId }: { league: League; viewerId
               : it.standings.ended(formatDate(endsOn), formatDate(lastDecisionDay(endsOn)))
           }
           players={standings}
+          isFinal={isFinished}
         />
       )}
       {isFinished && isAdmin && (
@@ -82,10 +84,14 @@ export async function Standings({ league, viewerId }: { league: League; viewerId
           <p className="tenue">{it.standings.pointsTo(formatList(winners))}</p>
         </section>
       ) : (
-        <section className={stack.group}>
-          <h2 className="titoletto">{it.standings.noneTitle}</h2>
-          <p className="tenue">{it.standings.noneText}</p>
-        </section>
+        // Con una proposta in attesa la battuta stonerebbe.
+        pending.length === 0 && (
+          <section className={stack.empty}>
+            <Illustration name="cornetto" />
+            <h2 className="titoletto">{it.standings.noneTitle}</h2>
+            <p className="tenue">{it.standings.noneText}</p>
+          </section>
+        )
       )}
       {others.length > 0 && (
         <section className={stack.group}>

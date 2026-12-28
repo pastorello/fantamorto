@@ -13,7 +13,9 @@ export class WikidataBusy extends Error {
 }
 
 export const MAX_ENTITIES = 50;
-const RESULTS = 12;
+const RESULTS = 20;
+/** Con meno risultati di così si cerca anche chi ha solo l'inizio del nome. */
+const ENOUGH = 5;
 const LANGUAGES = "it|mul|en";
 const HOUR = 60 * 60;
 /** Più di così chi cerca non aspetta: si dice di riprovare. */
@@ -88,16 +90,44 @@ async function withOccupations(entities: Entity[], people: Person[]) {
   }));
 }
 
-async function search(terms: string): Promise<Person[]> {
+/** Le persone che hanno queste parole, scritte per intero, in ordine di importanza. */
+async function findByWords(terms: string): Promise<string[]> {
   const { query } = await call<{ query: { search: { title: string }[] } }>({
     action: "query",
     list: "search",
-    // L'asterisco trova anche chi ha scritto solo l'inizio del cognome. Vale per tutte le lingue.
-    srsearch: `${terms}* haswbstatement:P31=Q5`,
+    srsearch: `${terms} haswbstatement:P31=Q5`,
     srlimit: String(RESULTS),
     srprop: "",
   });
-  const ids = query.search.map(({ title }) => title);
+  return query.search.map(({ title }) => title);
+}
+
+/** I suggerimenti per chi ha scritto solo l'inizio di un nome. Non sono tutti persone. */
+async function findByBeginning(terms: string): Promise<string[]> {
+  const { search } = await call<{ search: { id: string }[] }>({
+    action: "wbsearchentities",
+    search: terms,
+    language: "it",
+    type: "item",
+    limit: String(RESULTS),
+    props: "",
+  });
+  return search.map(({ id }) => id);
+}
+
+async function findIds(terms: string): Promise<string[]> {
+  const ids = await findByWords(terms);
+  if (ids.length >= ENOUGH) return ids;
+  try {
+    return [...new Set([...ids, ...(await findByBeginning(terms))])].slice(0, RESULTS);
+  } catch (error) {
+    if (error instanceof WikidataBusy && ids.length > 0) return ids;
+    throw error;
+  }
+}
+
+async function search(terms: string): Promise<Person[]> {
+  const ids = await findIds(terms);
   if (ids.length === 0) return [];
   const entities = await getEntities(ids, "labels|descriptions|claims");
   const people = entities.map(readPerson).filter((person) => person !== null);

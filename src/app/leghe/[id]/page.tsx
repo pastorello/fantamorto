@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
 import { ButtonLink } from "@/components/button";
+import { Icon } from "@/components/icon";
+import { Illustration } from "@/components/illustration";
 import rows from "@/components/rows.module.css";
 import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
@@ -34,7 +36,7 @@ export default async function LeaguePage({ params }: PageProps<"/leghe/[id]">) {
     <Screen title={it.league.title} back="/">
       <div className={styles.heading}>
         <h2 className="titolo">{league.name}</h2>
-        <p className={`azione ${styles.phase}`}>{it.phases[league.phase]}</p>
+        <p className="azione tenue">{it.phases[league.phase]}</p>
         <p>{it.league.startsOn(formatDate(league.rules.startsOn))}</p>
       </div>
       {isAdmin && league.phase === "preparation" && (
@@ -112,6 +114,7 @@ function MyTeam({ league, viewerId }: { league: League; viewerId: string }) {
   const chosen = me.namesChosen ?? 0;
   return (
     <section className={stack.group}>
+      {me.ready && !me.isAdmin && <Illustration name="clessidra" />}
       <h2 className="titoletto">{it.league.team}</h2>
       <p>{teamProgress(chosen, me.ready, league.rules)}</p>
       <ButtonLink href={`/leghe/${league.id}/squadra`} variant={me.ready ? "secondary" : "primary"} wide>
@@ -139,7 +142,8 @@ function Players({ league, viewerId }: { league: League; viewerId: string }) {
                 <span className="nome">
                   {player.id === viewerId ? it.league.you(player.name) : player.name}
                 </span>
-                <span className="dettaglio tenue">
+                <span className={`dettaglio ${styles.status} ${player.ready ? styles.ready : "tenue"}`}>
+                  <Icon name={player.ready ? "fatto" : "squadre"} size={18} />
                   {player.isAdmin ? it.league.adminStatus(status) : status}
                 </span>
               </span>

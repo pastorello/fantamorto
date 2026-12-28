@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ActionButton } from "@/components/action-button";
 import { ButtonLink } from "@/components/button";
@@ -12,6 +12,7 @@ import { Screen } from "@/components/screen";
 import stack from "@/components/stack.module.css";
 import { SubmitButton } from "@/components/submit-button";
 import { requirePlayer } from "@/features/auth/viewer";
+import { hasStarted } from "@/features/leagues/phase";
 import { getLeague, type League } from "@/features/leagues/queries";
 import { addPick } from "@/features/teams/actions";
 import { ageOn, refusal, worthToday } from "@/features/teams/person";
@@ -28,6 +29,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/l
   const text = typeof q === "string" ? q.trim() : "";
   const viewer = await requirePlayer(`/leghe/${id}/squadra/cerca`);
   const league = await getLeague(id);
+  // Chi ha tenuto la pagina aperta mentre la lega partiva ritrova la sua squadra, ormai bloccata.
+  if (league && hasStarted(league.phase)) redirect(`/leghe/${id}/squadre/${viewer.id}`);
   if (league?.phase !== "enrollment") notFound();
 
   const team = await getTeam(id, viewer.id);
